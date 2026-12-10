@@ -200,6 +200,12 @@
   function initHeroOnce() {
     if (heroStarted) return;
     heroStarted = true;
+    // Ahorro de datos activado: no se bajan los 8 MB del video; queda el póster.
+    if (navigator.connection && navigator.connection.saveData) {
+      stage.classList.add('video-failed');
+      ringEl.style.opacity = 0;
+      return;
+    }
     // Primero gana el póster (ya está en el HTML); el video se pide después, con prioridad baja.
     // Un reintento a los 1,5 s si la descarga falla (red móvil inestable); si vuelve a fallar, queda el póster.
     loadHeroBlob()

@@ -37,7 +37,7 @@ Si abres `index.html` con doble clic verás igual la página completa, pero el h
 - **Marca y textos.** Todo el texto está en `index.html`. Busca "S-Creators" para cambiar el nombre (aparece en el encabezado, en el hero, en el título y en las etiquetas de la página). Los textos del hero están dentro de los bloques `.band`.
 - **Colores.** En `styles.css`, al principio, la sección `:root` define la paleta (`--espresso`, `--crema`, `--cobre`, `--laton`, `--tinta`). Cambiar esas líneas cambia todo el sitio. Si cambias un color de texto, revisa que el contraste siga siendo suficiente.
 - **Tipografías.** El enlace de Google Fonts está en el `<head>` de `index.html` y los nombres se usan en `--serif` y `--sans` en `styles.css`.
-- **Productos del carrusel.** Cada `<li class="card">` tiene su nombre, precio y descripción en los atributos `data-name`, `data-price` y `data-desc`. Para agregar uno, copia una tarjeta, cambia la foto y actualiza los números "1 de 6" de `aria-label`.
+- **Productos del carrusel.** Cada `<div class="card">` tiene su nombre, precio y descripción en los atributos `data-name`, `data-price` y `data-desc`. Para agregar uno, copia una tarjeta, cambia la foto y actualiza los números "1 de 6" de `aria-label`.
 - **Fotos.** Reemplaza los archivos de `assets/` conservando el nombre, o cambia la ruta en el HTML. Las fotos de producto son 4:5 (1000 x 1250) con fondo crema.
 - **Antes de publicar tu negocio real.** Cambia cada afirmación (origen del café, "tostado en casa", horario, precios) por lo que sea verdad, y reemplaza las fotos de `assets/` por fotos de tus productos.
 - **Video del hero.** Reemplaza `assets/hero-scrub.mp4` y `assets/hero-poster.jpg` (primer cuadro) y `assets/hero-final.jpg` (último cuadro) conservando los nombres. El código lee la duración del video, así que puede durar lo que quieras. Para que avance bien con el scroll, el video debe tener un cuadro clave cada 8 cuadros:
@@ -64,7 +64,7 @@ Si abres `index.html` con doble clic verás igual la página completa, pero el h
 
 Todas las rutas son relativas (`assets/...`), así que el sitio funciona igual en la raíz de un dominio o dentro de una subcarpeta.
 
-Antes de publicar: en el `<head>` de `index.html` hay un comentario `DEPLOY STEP`. Cambia `og:image` por la dirección completa de tu imagen para que se vea la vista previa al compartir el enlace. Y quita la línea `<meta name="robots" content="noindex">` si quieres que los buscadores indexen tu sitio.
+Antes de publicar: en el `<head>` de `index.html` hay un comentario que empieza con «Si publicas tu propia copia». Cambia `og:url` y `og:image` por las direcciones completas de tu sitio y de tu imagen para que se vea la vista previa al compartir el enlace. Y quita la línea `<meta name="robots" content="noindex">` si quieres que los buscadores indexen tu sitio.
 
 ## Accesibilidad y movimiento
 

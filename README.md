@@ -9,11 +9,12 @@ Es una cafetería ficticia. Las fotos y el video fueron generados con IA.
 ## Qué hay en la carpeta
 
 ```
-index.html   la estructura de la página
-styles.css   colores, tipografía, animaciones
-main.js      el hero con scrub, el carrusel, el revelado
-assets/      el video (hero-scrub.mp4), el póster, las fotos
-LICENSE      licencia MIT
+index.html        la estructura de la página
+aviso-legal.html  aviso legal y privacidad
+styles.css        colores, tipografía, animaciones
+main.js           el hero con scrub, el carrusel, el revelado
+assets/           el video (hero-scrub.mp4 y hero-scrub-720.mp4), el póster, las fotos
+LICENSE           licencia MIT
 ```
 
 ## Abrirla en tu computadora
@@ -46,7 +47,9 @@ Si abres `index.html` con doble clic verás igual la página completa, pero el h
   ffmpeg -i original.mp4 -c:v libx264 -g 8 -crf 24 -an -movflags +faststart hero-scrub.mp4
   ```
 
-  Los tramos de cada texto del hero se ajustan con `data-from` y `data-to` (de 0 a 1) en cada `.band` del HTML. La altura del hero (500vh) está en `.scrub-on .hero` de `styles.css`.
+  Los tramos de cada texto del hero se ajustan con `data-from` y `data-to` (de 0 a 1) en cada `.band` del HTML. La altura del hero (440vh) está en `.scrub-on .hero` de `styles.css`.
+- **Video para celular.** En pantallas de hasta 600px se descarga `assets/hero-scrub-720.mp4`, mucho más liviano. Si cambias el video, genera también esa copia: `ffmpeg -i original.mp4 -vf scale=1280:720 -c:v libx264 -g 4 -crf 29 -an -movflags +faststart hero-scrub-720.mp4`
+- **Aviso legal y privacidad.** `aviso-legal.html` y el contacto del pie describen esta demo: adáptalos a tu negocio real (quién eres, qué vendes y qué datos recoge tu web) antes de publicarlo.
 - **Dirección, horario y correo.** Están en la sección `#visita` de `index.html`. El correo de ejemplo (`hola@example.com`) no es real: cámbialo por el tuyo.
 
 ## Publicarla gratis

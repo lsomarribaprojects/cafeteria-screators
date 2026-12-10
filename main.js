@@ -161,16 +161,20 @@
   /* 2c. Cargar el video como Blob.
      Muchos servidores no admiten descargas parciales (HTTP Range) y sin eso el video
      no se deja "saltar" de un tiempo a otro. Bajándolo completo a memoria funciona en todos lados. */
-  const VIDEO_URL = 'assets/hero-scrub.mp4';
-  const VIDEO_BYTES = 8370000;             // tamaño real aproximado: respaldo si el servidor no envía Content-Length
+  // En un celular la diferencia de nitidez se nota mucho menos que la diferencia de peso:
+  // la copia de 720p son unos 3 MB en vez de 8 (menos datos, menos memoria y el video aparece antes).
+  // "bytes" es el tamaño aproximado: respaldo para el anillo si el servidor no envía Content-Length.
+  const VIDEO_GRANDE = { url: 'assets/hero-scrub.mp4', bytes: 8370000 };
+  const VIDEO_CELULAR = { url: 'assets/hero-scrub-720.mp4', bytes: 3175229 };
+  let videoFile = VIDEO_GRANDE;
   let heroStarted = false;
 
   async function loadHeroBlob() {
     const ctrl = new AbortController();
     let watchdog = setTimeout(() => ctrl.abort(), 20000);    // si pasan 20 s sin datos, se aborta y queda el póster
-    const res = await fetch(VIDEO_URL, { priority: 'low', signal: ctrl.signal });
+    const res = await fetch(videoFile.url, { priority: 'low', signal: ctrl.signal });
     if (!res.ok) throw new Error('video ' + res.status);
-    const total = Number(res.headers.get('Content-Length')) || VIDEO_BYTES;
+    const total = Number(res.headers.get('Content-Length')) || videoFile.bytes;
     const reader = res.body.getReader();
     const chunks = [];
     let got = 0, lastRing = 0;
@@ -200,12 +204,14 @@
   function initHeroOnce() {
     if (heroStarted) return;
     heroStarted = true;
-    // Ahorro de datos activado: no se bajan los 8 MB del video; queda el póster.
+    // Ahorro de datos activado: no se baja el video; queda el póster.
     if (navigator.connection && navigator.connection.saveData) {
       stage.classList.add('video-failed');
       ringEl.style.opacity = 0;
       return;
     }
+    // El archivo se elige una sola vez, aquí: girar el teléfono no vuelve a descargar nada.
+    if (matchMedia('(max-width: 600px)').matches) videoFile = VIDEO_CELULAR;
     // Primero gana el póster (ya está en el HTML); el video se pide después, con prioridad baja.
     // Un reintento a los 1,5 s si la descarga falla (red móvil inestable); si vuelve a fallar, queda el póster.
     loadHeroBlob()

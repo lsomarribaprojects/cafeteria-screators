@@ -9,7 +9,7 @@
    4. Encabezado fijo
    5. Hero (el video que avanza con el scroll)
    6. Secciones: menú (carrusel), proceso, carta, visita
-   7. Pie
+   7. Pie (7b. página de aviso legal)
    8. Revelado al entrar en pantalla
    9. Movimiento reducido
    ========================================================================== */
@@ -122,8 +122,6 @@ ul, ol { list-style: none; }
   transition: background-size .4s var(--ease);
 }
 .link:hover, .link:focus-visible { background-size: 100% 1px; }
-.link--light { color: var(--crema); background-size: 100% 1px; }       /* en el pie, subrayado de entrada */
-.link--light:hover { background-size: 0 1px; background-position: 100% 100%; }
 
 /* Botón: borde fino y un relleno que se desliza desde la izquierda al pasar el cursor. */
 .btn {
@@ -203,7 +201,7 @@ ul, ol { list-style: none; }
 
 /* 5. HERO ---------------------------------------------------------------
    Por defecto (sin JS o con movimiento reducido): una portada normal con el póster
-   y los textos apilados. Con .scrub-on: 500vh de alto y un escenario sticky. */
+   y los textos apilados. Con .scrub-on: 440vh de alto y un escenario sticky. */
 .hero { position: relative; background: var(--espresso); }
 
 .hero__stage {
@@ -272,7 +270,7 @@ ul, ol { list-style: none; }
 /* El botón del cierre lleva texto largo: en pantallas angostas se parte en dos líneas dentro de la pastilla. */
 .band--final .btn { text-align: center; line-height: 1.3; padding-block: .75rem; }
 
-/* --- Modo scrub: el hero crece a 500vh y el escenario se pega a la pantalla --- */
+/* --- Modo scrub: el hero crece a 440vh y el escenario se pega a la pantalla --- */
 .scrub-on .hero { height: 440vh; }
 .scrub-on .hero__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: block; }
 .scrub-on .hero__video { display: block; }
@@ -534,7 +532,9 @@ ul, ol { list-style: none; }
 .visit__grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(3rem, 8vw, 8rem); align-items: start; }
 .visit .display { max-width: 12ch; }
 .visit__addr { margin-top: 1.75rem; max-width: 34ch; text-wrap: pretty; color: rgba(242, 232, 218, .82); }
-.visit__cta { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: .875rem; }
+.visit__cta { margin-top: 2.25rem; display: flex; flex-wrap: wrap; align-items: flex-start; gap: .875rem; }
+.visit__mail { display: flex; flex-direction: column; align-items: center; gap: .5rem; text-align: center; }   /* botón + su aclaración */
+.visit__hint { font-size: .8125rem; color: rgba(242, 232, 218, .72); }
 .visit__hours-mini { margin-top: 1.25rem; font-size: .9375rem; color: rgba(242, 232, 218, .82); }
 /* Mapa dibujado a mano (SVG inline, sin servicios externos). Los colores salen de las variables del sitio. */
 .visit__photo { margin-bottom: 2rem; aspect-ratio: 16 / 10; overflow: hidden; }
@@ -544,19 +544,58 @@ ul, ol { list-style: none; }
 .map__street .map__main { stroke: #4A392C; }   /* la calle de la cafetería, un tono más clara que las demás */
 .map__line { stroke: rgba(242, 232, 218, .16); stroke-width: 1; stroke-dasharray: 6 8; fill: none; }
 .map__plaza { fill: rgba(201, 161, 91, .14); stroke: rgba(242, 232, 218, .16); }
-.map__label { fill: rgba(242, 232, 218, .85); font: 500 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.map__label { fill: rgba(242, 232, 218, .85); font: 500 13px var(--sans); letter-spacing: .08em;text-transform: uppercase; }
 .map__pin { fill: var(--laton); }
 .map__pin-dot { fill: var(--espresso-2); }
 .map__num { fill: var(--laton); font: 600 13px var(--sans); }
 .visit__note { margin-top: 2rem; max-width: 34ch; font-size: .9375rem; color: rgba(242, 232, 218, .72); }
 
 
-/* 7. PIE ---------------------------------------------------------------- */
-.footer { background: var(--espresso); color: rgba(242, 232, 218, .8); padding-block: 2.75rem 3rem; }
-.footer__inner { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem 3rem; align-items: baseline; }
-.footer__credit { font: 400 1.0625rem/1.4 var(--serif); color: var(--crema); }
-.footer__legal { font-size: .8125rem; line-height: 1.55; max-width: 62ch; }
-.footer__copy { font-size: .8125rem; }
+/* 7. PIE ----------------------------------------------------------------
+   Marca + tres columnas y, debajo de una línea fina, la barra con el crédito y el aviso de demo. */
+.footer { background: var(--espresso); color: rgba(242, 232, 218, .8); padding-block: clamp(3.5rem, 7vw, 5.5rem) 2.5rem; font-size: .9375rem; line-height: 1.55; }
+.footer__top { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.5fr;gap: 2.5rem clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.footer__brand { font: italic 400 2rem/1.1 var(--serif); letter-spacing: -.01em; color: var(--crema); }
+.footer__tagline { margin-top: .75rem; max-width: 22ch; text-wrap: pretty; }
+.footer__title { font: 500 .75rem/1.4 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--laton); margin-bottom: .75rem; }
+.footer__studio p { max-width: 34ch; text-wrap: pretty; margin-bottom: .25rem; }
+.footer__list li { overflow-wrap: anywhere; }
+.footer__list li:not(:has(a)) { display: flex; align-items: center; min-height: 44px; }   /* misma fila que los enlaces */
+.footer__hint { display: block; margin-top: -.5rem; font-size: .8125rem; color: rgba(242, 232, 218, .72); pointer-events: none; }
+/* El botón de WhatsApp: puede partirse en dos líneas en pantallas muy angostas. */
+.footer__studio .footer__cta { max-width: none; margin-block: 1rem .25rem; }
+.footer__cta .btn { min-height: 44px; padding: .75rem 1.25rem; font-size: .75rem; line-height: 1.35; letter-spacing: .06em; text-align: center; }
+/* Enlaces del pie: 44px de alto para tocarlos con el dedo y subrayado siempre visible. */
+.footer__link {
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--crema);
+  text-decoration: underline; text-decoration-color: rgba(201, 161, 91, .55); text-underline-offset: 5px;
+  transition: color .3s var(--ease), text-decoration-color .3s var(--ease);
+}
+.footer__link:focus-visible, .footer__link[aria-current="page"] { color: var(--laton); text-decoration-color: currentColor; }
+@media (hover: hover) { .footer__link:hover { color: var(--laton); text-decoration-color: currentColor; } }
+.footer__bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 2.5rem;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.25rem;
+  border-top: 1px solid rgba(242, 232, 218, .16);
+  font-size: .8125rem;
+}
+.footer__bar p { min-height: 44px; display: flex; align-items: center; gap: .3em; }
+/* La nota de demo va a la derecha del crédito si cabe; si no, baja a su propia línea. */
+.footer__bar .footer__demo { flex: 1 1 24rem; display: block; min-height: 0; max-width: 78ch; padding-block: .5rem; color: rgba(242, 232, 218, .72); text-wrap: pretty; }
+
+
+/* 7b. PÁGINA DE AVISO LEGAL --------------------------------------------
+   Columna de lectura angosta, texto oscuro sobre crema. */
+.legal { background: var(--crema); padding-block: calc(var(--header-h) + clamp(2.5rem, 7vw, 5rem)) clamp(4rem, 9vw, 7rem); }
+.legal__col { width: min(100% - 2 * var(--pad), 65ch); margin-inline: auto; }
+.legal .display { font-size: clamp(2.25rem, 5vw, 3.5rem); letter-spacing: -.01em; font-variation-settings: "opsz" 72; }
+.legal-page .skip:focus { outline-color: var(--cobre-oscuro); }   /* aquí el fondo es claro */
+.legal h2 { font: 400 clamp(1.5rem, 2.6vw, 2rem)/1.15 var(--serif); letter-spacing: -.01em; margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid rgba(42, 30, 23, .2); }
+.legal p { margin-top: 1rem; text-wrap: pretty; }
+.legal a:not(.link) { color: var(--cobre-oscuro); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.legal :focus-visible { outline-color: var(--cobre-oscuro); }
+.legal .nowrap { white-space: nowrap; }            /* el teléfono no se corta en el guion */
+.legal .legal__date {margin-top: 2.5rem; font-size: .875rem; color: var(--tinta-suave); }
 
 
 /* 8. REVELADO AL ENTRAR EN PANTALLA ------------------------------------
@@ -570,10 +609,14 @@ ul, ol { list-style: none; }
 
 
 /* RESPONSIVE de las secciones */
+@media (max-width: 1000px) {
+  /* Pie en dos columnas: la marca y el contacto de los autores ocupan todo el ancho. */
+  .footer__top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .footer__top > :first-child, .footer__studio { grid-column: 1 / -1; }
+}
 @media (max-width: 860px) {
   .process__grid, .visit__grid, .full__cols { grid-template-columns: 1fr; }
   .process__head { position: static; }
-  .footer__inner { grid-template-columns: 1fr; }
   .salon__cap { left: var(--pad); }
 }
 @media (max-width: 560px) {
@@ -583,10 +626,14 @@ ul, ol { list-style: none; }
   .brand { font-size: 1.125rem; }
   .carousel__controls { gap: .5rem; }
   .step { grid-template-columns: 3.75rem 1fr; }
-  .visit__cta .btn { flex: 1 1 100%; justify-content: center; }
+  .visit__cta > .btn, .visit__mail { flex: 1 1 100%; justify-content: center; }
+  .visit__mail { align-items: stretch; }
 }
 @media (max-width: 420px) {
   .nav .link[href="#proceso"] { display: none; }     /* en 390px el menú principal cabe sin apretarse */
+}
+@media (max-width: 359px) {
+  .footer__top { grid-template-columns: 1fr; }       /* a 320px, una sola columna: el horario no se parte */
 }
 
 

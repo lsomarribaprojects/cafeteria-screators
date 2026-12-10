@@ -82,7 +82,7 @@
 
     <!-- ================================================================
          HERO · El video avanza con el scroll.
-         .hero mide unos 500vh de alto; dentro, .hero__stage se queda
+         .hero mide unos 440vh de alto; dentro, .hero__stage se queda
          "pegado" (sticky) a pantalla completa mientras uno baja.
          ================================================================ -->
     <section class="hero" id="inicio" aria-label="Portada">
@@ -315,11 +315,14 @@
           <h2 class="display display--light" id="visita-title">Calle del Tostador <em>128</em></h2>
           <p class="visit__addr">Centro. A una cuadra de la plaza, con la puerta verde.</p>
           <p class="visit__cta">
-            <a class="btn btn--light" href="https://www.google.com/maps/search/?api=1&amp;query=Calle+del+Tostador+128" target="_blank" rel="noopener"><span>Abrir en el mapa (dirección de ejemplo)<span class="sr-only"> (se abre en otra pestaña)</span></span></a>
-            <a class="btn btn--ghost" href="mailto:hola@example.com"><span>Escríbenos</span></a>
+            <a class="btn btn--light" href="https://www.google.com/maps/search/?api=1&amp;query=Calle+del+Tostador+128" target="_blank" rel="noopener"><span>Abrir en el mapa<span class="sr-only"> (dirección de ejemplo, se abre en otra pestaña)</span></span></a>
+            <span class="visit__mail">
+              <a class="btn btn--ghost" href="mailto:hola@example.com" aria-describedby="mail-hint"><span>Escribir a la cafetería</span></a>
+              <span class="visit__hint" id="mail-hint">Correo de ejemplo</span>
+            </span>
           </p>
-          <!-- main.js lo reemplaza por el horario de hoy; sin JS queda este texto. -->
-          <p class="visit__hours-mini" id="hours-mini">Todos los días desde las 7:00</p>
+          <!-- main.js reemplaza solo el span por el horario de hoy; sin JS queda ese texto. -->
+          <p class="visit__hours-mini"><span id="hours-mini">Todos los días desde las 7:00</span>&nbsp;· Dirección&nbsp;de&nbsp;ejemplo</p>
         </header>
 
         <div class="reveal visit__side">
@@ -330,19 +333,20 @@
               <!-- Calles: trazo ancho oscuro + línea central punteada -->
               <g class="map__street">
                 <path d="M0 70H480" stroke-width="20"/>
-                <path class="map__main" d="M0 160H480" stroke-width="28"/>
+                <path class="map__main" d="M0 160H480" stroke-width="34"/>
                 <path d="M0 250H480" stroke-width="20"/>
                 <path d="M90 0V300" stroke-width="20"/>
                 <path d="M240 0V300" stroke-width="20"/>
-                <path d="M390 0V300" stroke-width="20"/>
+                <path d="M444 0V300" stroke-width="20"/>
               </g>
               <g class="map__line">
-                <path d="M0 70H480M0 250H480M90 0V300M240 0V300M390 0V300"/>
+                <path d="M0 70H480M0 250H480M90 0V300M240 0V300M444 0V300"/>
               </g>
-              <!-- La plaza, una cuadra al este de la cafetería -->
-              <rect class="map__plaza" x="252" y="82" width="126" height="66" rx="6"/>
-              <text class="map__label" x="315" y="119" text-anchor="middle" aria-hidden="true">Plaza</text>
-              <text class="map__label" x="312" y="168" text-anchor="middle" aria-hidden="true">Calle del Tostador</text>
+              <!-- La plaza, una cuadra al este de la cafetería. Esa cuadra es ancha para que
+                   el nombre de la calle quepa entero entre las dos calles verticales. -->
+              <rect class="map__plaza" x="252" y="82" width="180" height="60" rx="6"/>
+              <text class="map__label" x="342" y="119" text-anchor="middle" aria-hidden="true">Plaza</text>
+              <text class="map__label" x="342" y="165" text-anchor="middle" aria-hidden="true">Calle del Tostador</text>
               <!-- Pin en el 128 -->
               <g transform="translate(165 160)" aria-hidden="true">
                 <path class="map__pin" d="M0 0C-4-9-13-15-13-26A13 13 0 0 1 13-26C13-15 4-9 0 0Z"/>
@@ -363,12 +367,50 @@
 
   </main>
 
-  <!-- PIE -->
+  <!-- PIE · marca y tres columnas; abajo, la barra con el crédito y el aviso de demo.
+       Ojo: el contacto de "¿Quieres una web así?" es de los autores, no de la cafetería. -->
   <footer class="footer">
-    <div class="wrap footer__inner">
-      <p class="footer__credit">Creado por <a class="link link--light" href="https://www.sinsajocreators.com" target="_blank" rel="noopener">Sinsajo Creators</a></p>
-      <p class="footer__legal">Cafetería ficticia. Sitio de demostración hecho para los estudiantes de Sinsajo Creators. Fotos y video generados con IA.</p>
-      <p class="footer__copy">© 2026</p>
+    <div class="wrap">
+      <div class="footer__top">
+        <div>
+          <p class="footer__brand">S-Creators</p>
+          <p class="footer__tagline">Café de especialidad, tostado en casa.</p>
+        </div>
+
+        <div>
+          <h2 class="footer__title">Visita</h2>
+          <ul class="footer__list">
+            <li>Calle del Tostador 128</li>
+            <li>Lun a vie 7:00&nbsp;a&nbsp;19:00</li>
+            <li>Sáb y dom 8:00&nbsp;a&nbsp;15:00</li>
+            <li><a class="footer__link" href="mailto:hola@example.com">hola@example.com</a><span class="footer__hint">Correo de ejemplo</span></li>
+          </ul>
+        </div>
+
+        <nav aria-labelledby="footer-pages">
+          <h2 class="footer__title" id="footer-pages">Páginas</h2>
+          <ul class="footer__list">
+            <li><a class="footer__link" href="#menu">Menú</a></li>
+            <li><a class="footer__link" href="#proceso">Proceso</a></li>
+            <li><a class="footer__link" href="#visita">Cómo llegar</a></li>
+            <li><a class="footer__link" href="aviso-legal.html">Aviso legal y privacidad</a></li>
+          </ul>
+        </nav>
+
+        <div class="footer__studio">
+          <h2 class="footer__title">¿Quieres una web así?</h2>
+          <p>La hizo Sinsajo Creators. Si quieres una para tu negocio, pídela aquí (este contacto no es de la cafetería).</p>
+          <p class="footer__cta"><a class="btn btn--light btn--sm" href="https://wa.me/16092885466" target="_blank" rel="noopener"><span>Pedir una web así por WhatsApp<span class="sr-only"> (se abre en otra pestaña)</span></span></a></p>
+          <a class="footer__link" href="mailto:sales@sinsajocreators.com">sales@sinsajocreators.com</a>
+        </div>
+      </div>
+
+      <div class="footer__bar">
+        <p>© 2026 Sinsajo Creators</p>
+        <p><a class="footer__link" href="https://www.sinsajocreators.com" target="_blank" rel="noopener">Creado por Sinsajo Creators<span class="sr-only"> (se abre en otra pestaña)</span></a></p>
+        <p><a class="footer__link" href="https://github.com/lsomarribaprojects/cafeteria-screators" target="_blank" rel="noopener">Código en GitHub<span class="sr-only"> (se abre en otra pestaña)</span></a></p>
+        <p class="footer__demo">Sitio de demostración. La cafetería, sus precios, horario y dirección son ficticios; no se venden productos. Fotos y video generados con IA.</p>
+      </div>
     </div>
   </footer>
 

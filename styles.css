@@ -1,0 +1,599 @@
+/* ==========================================================================
+   CAFETERÍA S-CREATORS · Estilos
+   Un regalo de Sinsajo Creators para sus estudiantes.
+
+   Índice
+   1. Variables (la paleta y las medidas)
+   2. Base y utilidades
+   3. Enlaces y botones (microinteracciones)
+   4. Encabezado fijo
+   5. Hero (el video que avanza con el scroll)
+   6. Secciones: menú (carrusel), proceso, carta, visita
+   7. Pie
+   8. Revelado al entrar en pantalla
+   9. Movimiento reducido
+   ========================================================================== */
+
+
+/* 1. VARIABLES ----------------------------------------------------------
+   Cambiar la paleta de todo el sitio = cambiar estas líneas. */
+:root {
+  --espresso: #1E1510;       /* fondo oscuro, sale del video */
+  --espresso-2: #271B14;     /* un tono más claro para separar bloques oscuros */
+  --crema: #F2E8DA;          /* fondo claro, el mismo de las fotos de producto */
+  --crema-2: #E7D6C2;        /* crema de las fotos de producto: la sección del carrusel usa este tono */
+  --cobre: #B8703A;          /* acento: solo en dosis pequeñas y sobre fondo oscuro */
+  --cobre-oscuro: #7A4319;   /* el cobre apto para texto sobre crema (contraste AA) */
+  --laton: #C9A15B;          /* acento claro para texto sobre fondo oscuro */
+  --tinta: #2A1E17;          /* texto sobre crema */
+  --tinta-suave: #5C4A3D;    /* texto secundario sobre crema (contraste 7:1) */
+
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --pad: clamp(1.25rem, 5vw, 4.5rem);   /* margen lateral de la página */
+  --header-h: 4.25rem;
+  --ease: cubic-bezier(.22, .61, .36, 1);
+}
+
+
+/* 2. BASE Y UTILIDADES -------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;                 /* los anclas (#menu) se deslizan */
+  scroll-padding-top: var(--header-h);    /* las anclas y el foco quedan justo debajo del encabezado fijo */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--espresso);
+  color: var(--tinta);
+  font: 400 1.0625rem/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, video, svg { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+
+/* Foco visible y claro en todo lo que se puede usar con teclado. */
+:focus-visible {
+  outline: 2px solid var(--cobre);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.menu :focus-visible, .full :focus-visible { outline-color: var(--cobre-oscuro); }
+.hero :focus-visible, .process :focus-visible, .visit :focus-visible, .footer :focus-visible, .site-header :focus-visible {
+  outline-color: var(--laton);
+}
+
+/* Texto solo para lectores de pantalla. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: fixed; left: 1rem; top: -4rem; z-index: 100;
+  background: var(--crema); color: var(--tinta); padding: .6rem 1rem; border-radius: 4px;
+  font-size: .875rem; transition: top .2s var(--ease);
+}
+.skip:focus { top: 1rem; }
+
+.wrap { width: min(100% - 2 * var(--pad), 76rem); margin-inline: auto; }
+
+/* Pequeña etiqueta en mayúsculas sobre los títulos. */
+.eyebrow {
+  font: 500 .75rem/1 var(--sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--cobre-oscuro);
+  margin-bottom: 1.5rem;
+}
+.eyebrow--light { color: var(--laton); }
+
+/* Título de sección: serif editorial, la palabra en <em> va en cursiva. */
+.display {
+  font: 300 clamp(2.5rem, 6vw, 4.75rem)/1.02 var(--serif);
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -.02em;
+  color: var(--tinta);
+  max-width: 14ch;
+  text-wrap: balance;
+}
+.display em { font-style: italic; font-weight: 300; color: var(--cobre-oscuro); }
+.display--light { color: var(--crema); }
+.display--light em { color: var(--laton); }
+
+.section { position: relative; padding-block: clamp(5.5rem, 12vw, 10rem); }
+.section__head { margin-bottom: clamp(2.5rem, 6vw, 4.5rem); }
+
+
+/* 3. ENLACES Y BOTONES -------------------------------------------------
+   Enlace con subrayado que se dibuja de izquierda a derecha al pasar el cursor. */
+.link {
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  padding-bottom: 3px;
+  transition: background-size .4s var(--ease);
+}
+.link:hover, .link:focus-visible { background-size: 100% 1px; }
+.link--light { color: var(--crema); background-size: 100% 1px; }       /* en el pie, subrayado de entrada */
+.link--light:hover { background-size: 0 1px; background-position: 100% 100%; }
+
+/* Botón: borde fino y un relleno que se desliza desde la izquierda al pasar el cursor. */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3.25rem; padding: 0 2rem;
+  font: 500 .875rem/1 var(--sans);
+  letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+  border: 1px solid currentColor; border-radius: 999px;
+  overflow: hidden; isolation: isolate;
+  transition: color .35s var(--ease), border-color .35s var(--ease), background-color .35s var(--ease);
+  text-shadow: none;
+}
+.btn::before {                      /* el relleno que se desliza */
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--fill);
+  transform: translateX(-101%);
+  transition: transform .28s var(--ease);
+}
+.btn:focus-visible::before { transform: translateX(0); }
+@media (hover: hover) { .btn:hover::before { transform: translateX(0); } }
+
+/* Variante 1: crema sólido (botón principal sobre fondos oscuros). */
+.btn--light { --fill: var(--laton); color: var(--espresso); background: var(--crema); border-color: var(--crema); }
+.btn--light:focus-visible { border-color: var(--laton); }
+@media (hover: hover) { .btn--light:hover { border-color: var(--laton); } }
+/* Variante 2: solo contorno. */
+.btn--ghost { --fill: var(--crema); color: var(--crema); }
+.btn--ghost:focus-visible { color: var(--espresso); }
+@media (hover: hover) { .btn--ghost:hover { color: var(--espresso); } }
+/* Variante 3: oscura (botón principal sobre fondos crema). */
+.btn--dark { --fill: var(--cobre-oscuro); color: var(--crema); background: var(--espresso); border-color: var(--espresso); }
+.btn--dark:focus-visible { border-color: var(--cobre-oscuro); }
+@media (hover: hover) { .btn--dark:hover { border-color: var(--cobre-oscuro); } }
+/* Pastilla pequeña (la usa la navegación). */
+.btn--sm { min-height: 2.75rem; padding: 0 1.25rem; font-size: .75rem; letter-spacing: .1em; }
+
+@media (pointer: coarse) { .btn, .arrow { min-height: 44px; } }
+
+
+/* 4. ENCABEZADO FIJO ---------------------------------------------------- */
+.site-header {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  height: var(--header-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding-inline: max(var(--pad), calc((100% - 76rem) / 2));
+  color: var(--crema);
+  background: transparent;
+  transition: background-color .4s var(--ease), color .4s var(--ease), box-shadow .4s var(--ease);
+}
+/* Con scroll, main.js agrega .is-solid cuando el hero ya quedó atrás. */
+.site-header.is-solid {
+  background: rgba(30, 21, 16, .86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 rgba(242, 232, 218, .1);
+}
+.brand {
+  font: 400 1.375rem/1 var(--serif); font-style: italic; letter-spacing: -.01em;
+  display: inline-flex; align-items: center; min-height: 44px;   /* objetivo táctil de 44px */
+  color: inherit; text-decoration: none;
+  text-shadow: 0 1px 12px rgba(20, 13, 9, .6);
+}
+/* Sobre secciones crema (carrusel y carta) main.js suma .on-light: el encabezado se vuelve crema translúcido
+   con texto oscuro, para no ser una franja turbia sobre un fondo claro. */
+.site-header.is-solid.on-light {
+  background: rgba(242, 232, 218, .82);
+  color: var(--tinta);
+  box-shadow: 0 1px 0 rgba(42, 30, 23, .12);
+}
+.site-header.on-light :focus-visible { outline-color: var(--cobre-oscuro); }
+.is-solid .brand { text-shadow: none; }
+.nav { display: flex; align-items: center; gap: clamp(1.1rem, 3vw, 2.5rem); }
+.nav .link { display: inline-flex; align-items: center; min-height: 44px; font: 500 .8125rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 10px rgba(20, 13, 9, .6); }
+.is-solid .nav .link { text-shadow: none; }
+
+
+/* 5. HERO ---------------------------------------------------------------
+   Por defecto (sin JS o con movimiento reducido): una portada normal con el póster
+   y los textos apilados. Con .scrub-on: 500vh de alto y un escenario sticky. */
+.hero { position: relative; background: var(--espresso); }
+
+.hero__stage {
+  position: relative;
+  min-height: 100vh; min-height: 100svh;
+  overflow: hidden; isolation: isolate;
+  display: flex; align-items: flex-end;
+}
+.hero__poster, .hero__video, .hero__final {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover;                  /* llena el alto en móvil, recortando los lados */
+  object-position: 50% 50%;           /* ...y enfoca el centro, donde está la acción */
+}
+.hero__final { display: block; }
+.hero__poster { display: none; }
+.scrub-on .hero__poster { display: block; }
+.scrub-on .hero__final { display: none; }
+.hero__video { display: none; opacity: 0; transition: opacity .6s var(--ease); will-change: transform; transform: translateZ(0); }
+
+/* Oscurecimiento global siempre activo: los bordes se apagan un poco. */
+.hero__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 45%, rgba(20, 13, 9, 0) 38%, rgba(20, 13, 9, .6) 100%),
+    linear-gradient(to bottom, rgba(20, 13, 9, .74), rgba(20, 13, 9, .66) 9%, rgba(20, 13, 9, 0) 26%);
+}
+
+.ring { display: none; }
+
+/* --- Modo estático: textos apilados sobre el póster --- */
+.bands {
+  position: relative; z-index: 2; width: 100%;
+  padding: calc(var(--header-h) + 4rem) max(var(--pad), calc((100% - 76rem) / 2)) 4.5rem;
+  display: grid; gap: 3rem;
+}
+.hero .hero__stage::after {   /* velo extra para que el texto apilado se lea */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(30, 21, 16, .78), rgba(30, 21, 16, .5) 45%, rgba(30, 21, 16, 0) 80%),
+    linear-gradient(to top, rgba(30, 21, 16, .85), rgba(30, 21, 16, .4) 60%, rgba(30, 21, 16, .2));
+}
+.band { color: var(--crema); text-shadow: var(--tshadow); max-width: 38rem; }
+:root { --tshadow: 0 1px 2px rgba(15, 9, 6, .9), 0 3px 14px rgba(15, 9, 6, .6), 0 10px 40px rgba(15, 9, 6, .6); }
+
+.band__brand {
+  font: 300 clamp(3.4rem, 9vw, 8.5rem)/.9 var(--serif);
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.band__brand em { display: block; white-space: nowrap; font-style: italic; color: var(--laton); letter-spacing: -.03em; }
+.band__head {
+  font: 300 clamp(2.4rem, 5.4vw, 5rem)/1 var(--serif);
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -.025em;
+  max-width: 11ch;
+  text-wrap: balance;
+}
+.band__sub {
+  margin-top: 1.5rem; max-width: 32ch; text-wrap: pretty;
+  font: 400 clamp(1rem, 1.35vw, 1.1875rem)/1.55 var(--sans);
+  color: rgba(242, 232, 218, .92);
+}
+.band__actions { display: flex; flex-wrap: wrap; gap: .875rem; margin-top: 2rem; }
+.cue { display: none; }
+/* El botón del cierre lleva texto largo: en pantallas angostas se parte en dos líneas dentro de la pastilla. */
+.band--final .btn { text-align: center; line-height: 1.3; padding-block: .75rem; }
+
+/* --- Modo scrub: el hero crece a 500vh y el escenario se pega a la pantalla --- */
+.scrub-on .hero { height: 440vh; }
+.scrub-on .hero__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: block; }
+.scrub-on .hero__video { display: block; }
+.scrub-on .hero__stage::after { display: none; }
+.scrub-on .video-ready .hero__video { opacity: 1; }
+
+.scrub-on .bands { position: absolute; inset: 0; padding: 0; display: block; }
+.scrub-on .band {
+  position: absolute; bottom: clamp(4.5rem, 13vh, 8.5rem);
+  opacity: 0;                         /* main.js la sube y baja según el scroll */
+  isolation: isolate;
+  will-change: opacity;
+}
+.scrub-on .band--left  { left: max(var(--pad), calc((100% - 76rem) / 2)); }
+.scrub-on .band--right { right: max(var(--pad), calc((100% - 76rem) / 2)); text-align: right; }
+.scrub-on .band--right .band__head, .scrub-on .band--right .band__sub { margin-left: auto; }
+.scrub-on .band .btn { pointer-events: inherit; }
+
+/* Oscurecimiento propio de cada banda: se intensifica con su progreso (--k). */
+.scrub-on .band::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: -45% -40% -35% -40%;
+  opacity: calc(.25 + .75 * var(--k, 1));
+  /* meseta y luego caída muy suave (espresso): sin borde de mancha, el texto queda sobre la zona oscura */
+  background: radial-gradient(closest-side, rgba(30, 21, 16, .9) 0%, rgba(30, 21, 16, .82) 50%, rgba(30, 21, 16, .42) 80%, rgba(30, 21, 16, 0) 100%);
+}
+
+/* Desde el 30% del recorrido hay una ventana muy clara a la izquierda: las bandas de ese lado
+   llevan un oscurecimiento local más fuerte (se midió contra el cuadro más claro). */
+.scrub-on .band--left:not(.band--brand)::before {
+  background: radial-gradient(closest-side, rgba(30, 21, 16, .93) 0%, rgba(30, 21, 16, .86) 50%, rgba(30, 21, 16, .45) 80%, rgba(30, 21, 16, 0) 100%);
+}
+
+/* Cada palabra de los títulos entra por su cuenta, guiada por --k (0 a 1, lo escribe main.js). */
+.scrub-on .w {
+  display: inline-block;
+  --kc: clamp(0, calc((var(--k, 0) - var(--th, 0)) * 3), 1);
+  opacity: var(--kc);
+  transform: translateY(calc((1 - var(--kc)) * var(--dy, 28px)));
+}
+/* Eco del video: en "Cada taza, a mano." las palabras caen flotando, como el espresso. */
+.scrub-on .band:nth-child(3) .w { --dy: -28px; }
+/* Las líneas de apoyo y los botones llegan un instante después del título. */
+.scrub-on .band__sub, .scrub-on .band__actions {
+  --ks: clamp(0, calc((var(--k, 0) - .4) * 3.5), 1);
+  opacity: var(--ks);
+  transform: translateY(calc((1 - var(--ks)) * 14px));
+}
+.scrub-on .band--brand .band__sub { --ks: clamp(0, calc((var(--k, 0) - .5) * 3.5), 1); }
+
+/* En pantallas anchas el texto se queda en el 30% lateral: el centro es del chorro y la taza. */
+@media (min-width: 900px) { .scrub-on .band { max-width: min(34rem, 31vw); } .scrub-on .band__brand { max-width: none; } }
+
+/* Indicador "Desliza": solo se ve en la primera banda. */
+.scrub-on .cue {
+  display: flex; align-items: center; gap: .875rem; margin-top: 2.25rem;
+  font: 500 .75rem/1 var(--sans); letter-spacing: .22em; text-transform: uppercase;
+  color: var(--crema);
+}
+.cue__line { position: relative; display: block; width: 3rem; height: 1px; background: rgba(242, 232, 218, .3); overflow: hidden; }
+.cue__line::after {
+  content: ""; position: absolute; inset: 0; background: var(--laton);
+  transform: translateX(-100%); animation: cue 2.4s var(--ease) 2;
+}
+@keyframes cue { 0% { transform: translateX(-100%); } 60%, 100% { transform: translateX(100%); } }
+
+/* Anillo de carga del video (esquina inferior derecha). */
+.scrub-on .ring {
+  display: block; position: absolute; z-index: 3; right: var(--pad); bottom: 2rem;
+  width: 2.25rem; height: 2.25rem; color: var(--laton);
+  transition: opacity .5s var(--ease);
+  transform: rotate(-90deg);
+}
+.ring__track { stroke: rgba(242, 232, 218, .25); }
+.ring__bar { stroke: currentColor; stroke-dashoffset: var(--ld, 126); }
+.video-ready .ring, .video-failed .ring { opacity: 0; }
+
+/* --- Móvil: el texto va abajo, a todo el ancho, para no tapar el centro --- */
+@media (max-width: 720px) {
+  .scrub-on .band { left: var(--pad); right: var(--pad); bottom: max(3.25rem, 7svh); max-width: none; text-align: left; }
+  .scrub-on .band--right { right: var(--pad); text-align: left; }
+  .scrub-on .band--right .band__head, .scrub-on .band--right .band__sub { margin-left: 0; }
+  .scrub-on .band::before {
+    inset: -70% -25% -30% -25%;
+    background: linear-gradient(to top, rgba(30, 21, 16, .9) 0%, rgba(30, 21, 16, .84) 55%, rgba(30, 21, 16, 0) 100%);
+  }
+  /* En móvil todo el texto vive abajo: un degradado inferior garantiza el contraste en cualquier cuadro. */
+  .scrub-on .hero__scrim {
+    background:
+      linear-gradient(to top, rgba(30, 21, 16, .84) 0%, rgba(30, 21, 16, .55) 28%, rgba(30, 21, 16, 0) 58%),
+      linear-gradient(to bottom, rgba(20, 13, 9, .76), rgba(20, 13, 9, .66) 10%, rgba(20, 13, 9, 0) 28%);
+  }
+  .band__head { max-width: 12ch; }
+  .band__sub { max-width: 30ch; }
+  .scrub-on .ring { bottom: auto; top: calc(var(--header-h) + .75rem); }
+  .band__actions .btn { padding-inline: 1.5rem; }
+}
+/* Pantallas bajas (celular de lado): menos aire arriba y abajo. */
+@media (max-height: 520px) {
+  .scrub-on .band { bottom: 1.5rem; }
+  .band__brand { font-size: clamp(2.6rem, 11vh, 5rem); }
+  .band__head { font-size: clamp(1.8rem, 9vh, 3rem); }
+  .scrub-on .band__sub, .cue { display: none; }
+}
+
+
+/* 6. SECCIONES ---------------------------------------------------------- */
+
+/* ---- MENÚ / CARRUSEL ---- */
+.menu { background: var(--crema-2); padding-bottom: clamp(4.5rem, 9vw, 7.5rem); overflow: hidden; }
+.menu .section__head { margin-bottom: clamp(2rem, 4vw, 3rem); }
+
+.carousel { --cw: clamp(15rem, 66vw, 23.75rem); }   /* ancho de tarjeta */
+
+/* Control segmentado estilo Apple: Bebidas | Postres. La pastilla oscura (::before) se desliza
+   de un lado al otro; main.js escribe data-on en el contenedor. */
+.carousel__switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; width: max-content; margin: 0 auto 1rem; padding: 4px; gap: 2px;
+  background: rgba(42, 30, 23, .08); border: 1px solid var(--tinta-suave); border-radius: 999px;
+}
+.carousel__switch::before {
+  content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px;
+  width: calc((100% - 10px) / 2);              /* mitad del espacio interior, sin el hueco de 2px */
+  background: var(--tinta); border-radius: 999px;
+  transform: translateX(0);
+  transition: transform 250ms cubic-bezier(.22, .61, .36, 1);
+}
+.carousel__switch[data-on="postres"]::before { transform: translateX(calc(100% + 2px)); }
+.seg {
+  position: relative; z-index: 1;               /* encima de la pastilla */
+  min-height: 2.75rem; padding: 0 1.5rem; font: 500 .875rem/1 var(--sans); letter-spacing: .04em;
+  color: var(--tinta); background: transparent; border: 0; border-radius: 999px; cursor: pointer;
+  transition: color 200ms var(--ease);
+}
+.seg.is-on { color: var(--crema); }
+.seg:focus-visible { outline-offset: 2px; }
+
+.carousel__track {
+  position: relative;
+  display: flex; gap: clamp(1rem, 2.4vw, 2rem);
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;             /* cada tarjeta se imanta al centro */
+  padding-inline: calc(50% - var(--cw) / 2); /* para que la primera y la última puedan quedar centradas */
+  padding-block: 1rem 1.5rem;
+  scrollbar-width: none;
+  cursor: grab;
+  transition: opacity .26s ease-out, transform .26s ease-out;   /* entrada al cambiar de categoría */
+  -webkit-overflow-scrolling: touch;
+}
+.carousel__track::-webkit-scrollbar { display: none; }
+/* Cambio de categoría: sale con un fundido corto y la nueva entra desde la derecha (main.js pone estas clases). */
+.carousel__track.is-leaving { opacity: 0; transition: opacity .12s ease-in; }
+.carousel__track.is-entering { opacity: 0; transform: translateX(16px); transition: none; }
+.carousel__track.is-dragging { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+.carousel__track:focus-visible { outline-offset: -4px; }
+
+.card {
+  flex: 0 0 var(--cw);
+  scroll-snap-align: center;
+  aspect-ratio: 4 / 5;
+  background: transparent;
+  /* Las fotos tienen fondo crema con viñeta: una máscara difumina los bordes para que se fundan con la sección. */
+  -webkit-mask-image: radial-gradient(ellipse 44% 42% at 50% 52%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 44% 42% at 50% 52%, #000 50%, transparent 100%);
+  transform: scale(.85); opacity: .45;      /* tarjetas inactivas: más chicas y tenues; la activa es la del centro */
+  transition: transform .32s var(--ease), opacity .32s var(--ease);
+}
+.card[hidden] { display: none; }
+.card.is-active { transform: scale(1); opacity: 1; }
+.card img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+
+/* El texto que cambia con un fundido. */
+.carousel__info { display: flex; justify-content: center; text-align: center; padding: 1.5rem var(--pad) 0; min-height: 11rem; }
+.info { max-width: 34rem; transition: opacity .2s var(--ease), transform .2s var(--ease); }
+.info.is-out { opacity: 0; transform: translateY(8px); transition-duration: .12s; }
+.info__name { text-wrap: balance; font: 400 clamp(1.75rem, 3.4vw, 2.5rem)/1.1 var(--serif); letter-spacing: -.015em; }
+.info__desc { margin: .875rem auto 0; max-width: 42ch; color: var(--tinta-suave); font-size: 1rem; line-height: 1.55; }
+.info__price { margin-top: 1rem; font: 400 1.375rem/1 var(--serif); font-style: italic; color: var(--cobre-oscuro); }
+
+.carousel__controls { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: 1.75rem; }
+.arrow {
+  width: 3rem; height: 3rem; display: inline-grid; place-items: center; padding: 0;
+  color: var(--tinta); background: transparent; border: 1px solid var(--tinta-suave); border-radius: 50%;
+  cursor: pointer;
+  transition: background-color .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease), opacity .3s;
+}
+.arrow svg { width: 1.25rem; height: 1.25rem; }
+.arrow:focus-visible { background: var(--tinta); color: var(--crema); border-color: var(--tinta); }
+@media (hover: hover) { .arrow:hover:not([aria-disabled="true"]) { background: var(--tinta); color: var(--crema); border-color: var(--tinta); } }
+.arrow[aria-disabled="true"] { opacity: .45; cursor: default; }
+
+.dots { display: flex; gap: .125rem; }
+.dot {                                   /* el botón es de 44px (fácil de tocar); el punto visible es chico */
+  width: 1.75rem; height: 2.75rem; padding: 0; background: none; border: 0; cursor: pointer;
+  display: grid; place-items: center;
+}
+.dot::before {
+  content: ""; width: .5rem; height: .5rem; border-radius: 50%;
+  background: var(--tinta-suave);
+  transform-origin: center;
+  transition: transform 300ms ease-out, background-color 300ms ease-out;   /* transform en vez de width: no recalcula el layout */
+}
+.dot[aria-current="true"]::before { transform: scaleX(3); background: var(--cobre-oscuro); }
+
+/* ---- PROCESO ---- */
+.process { background: var(--espresso); color: var(--crema); padding-bottom: 0; }
+.process__grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: start; }
+.process__head { position: sticky; top: calc(var(--header-h) + 2rem); }
+.process__lead { margin-top: 1.75rem; max-width: 30ch; text-wrap: pretty; color: rgba(242, 232, 218, .78); }
+
+.step {
+  display: grid; grid-template-columns: clamp(4.5rem, 11vw, 9rem) 1fr; gap: clamp(1rem, 3vw, 2.5rem);
+  padding-block: clamp(2rem, 4vw, 3.25rem);
+  border-top: 1px solid rgba(242, 232, 218, .16);
+}
+.step:last-child { border-bottom: 1px solid rgba(242, 232, 218, .16); }
+.step__num {
+  font: 300 clamp(3.5rem, 9vw, 7.5rem)/.85 var(--serif); font-variation-settings: "opsz" 144;
+  color: var(--laton); letter-spacing: -.04em; font-feature-settings: "lnum";
+}
+.step__title { font: 400 clamp(1.5rem, 2.6vw, 2rem)/1.1 var(--serif); letter-spacing: -.01em; }
+.step__body p { margin-top: .875rem; max-width: 44ch; text-wrap: pretty; color: rgba(242, 232, 218, .82); }
+
+/* Foto ancha con parallax: el marco recorta, la imagen es más alta y se desplaza (main.js escribe --py). */
+.salon { margin-top: clamp(5rem, 10vw, 9rem); position: relative; }
+.salon__frame { overflow: hidden; height: clamp(18rem, 62vh, 40rem); }
+.salon__img {
+  width: 100%; height: 124%; max-width: none; object-fit: cover;
+  transform: translate3d(0, var(--py, -8%), 0);
+  will-change: transform;
+}
+.salon__cap {
+  position: absolute; left: max(var(--pad), calc((100% - 76rem) / 2)); bottom: 1.25rem;
+  padding: .55rem .9rem; border-radius: 2px; background: rgba(30, 21, 16, .82);
+  font: 400 .875rem/1 var(--sans); letter-spacing: .04em; color: var(--crema);
+}
+
+/* ---- CARTA COMPLETA ---- */
+.full { background: var(--crema); }
+.full__cta { margin-top: clamp(2.5rem, 6vw, 4rem); }
+.full__cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2.5rem, 8vw, 8rem); }
+.col__title { font: 500 .75rem/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--cobre-oscuro); padding-bottom: 1.25rem; border-bottom: 1px solid var(--tinta); }
+.col__title--light { color: var(--laton); border-color: rgba(242, 232, 218, .5); }
+
+/* Lista de precios: nombre ....... precio. Los puntos guía son un borde punteado que ocupa el espacio libre. */
+.price-list > div { display: flex; align-items: baseline; gap: .75rem; padding-block: .95rem; }
+.price-list dt { order: 1; font: 400 1.0625rem/1.35 var(--serif); }
+.price-list dd {
+  order: 3; font: 400 1.0625rem/1.35 var(--serif); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap;
+}
+.price-list > div::after {           /* los puntos guía */
+  content: ""; order: 2; flex: 1; min-width: 1.5rem;
+  border-bottom: 1.5px dotted currentColor; opacity: .4; transform: translateY(-.28em);
+}
+.price-list--light { color: var(--crema); }
+
+/* ---- VISITA ---- */
+.visit { background: var(--espresso-2); color: var(--crema); }
+.visit__grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(3rem, 8vw, 8rem); align-items: start; }
+.visit .display { max-width: 12ch; }
+.visit__addr { margin-top: 1.75rem; max-width: 34ch; text-wrap: pretty; color: rgba(242, 232, 218, .82); }
+.visit__cta { margin-top: 2.25rem; display: flex; flex-wrap: wrap; gap: .875rem; }
+.visit__hours-mini { margin-top: 1.25rem; font-size: .9375rem; color: rgba(242, 232, 218, .82); }
+/* Mapa dibujado a mano (SVG inline, sin servicios externos). Los colores salen de las variables del sitio. */
+.visit__photo { margin-bottom: 2rem; aspect-ratio: 16 / 10; overflow: hidden; }
+.visit__photo svg { width: 100%; height: 100%; }
+.map__block { fill: #33261D; }
+.map__street { stroke: var(--espresso-2); stroke-linecap: butt; fill: none; }
+.map__street .map__main { stroke: #4A392C; }   /* la calle de la cafetería, un tono más clara que las demás */
+.map__line { stroke: rgba(242, 232, 218, .16); stroke-width: 1; stroke-dasharray: 6 8; fill: none; }
+.map__plaza { fill: rgba(201, 161, 91, .14); stroke: rgba(242, 232, 218, .16); }
+.map__label { fill: rgba(242, 232, 218, .85); font: 500 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.map__pin { fill: var(--laton); }
+.map__pin-dot { fill: var(--espresso-2); }
+.map__num { fill: var(--laton); font: 600 13px var(--sans); }
+.visit__note { margin-top: 2rem; max-width: 34ch; font-size: .9375rem; color: rgba(242, 232, 218, .72); }
+
+
+/* 7. PIE ---------------------------------------------------------------- */
+.footer { background: var(--espresso); color: rgba(242, 232, 218, .8); padding-block: 2.75rem 3rem; }
+.footer__inner { display: grid; grid-template-columns: auto 1fr auto; gap: 1rem 3rem; align-items: baseline; }
+.footer__credit { font: 400 1.0625rem/1.4 var(--serif); color: var(--crema); }
+.footer__legal { font-size: .8125rem; line-height: 1.55; max-width: 62ch; }
+.footer__copy { font-size: .8125rem; }
+
+
+/* 8. REVELADO AL ENTRAR EN PANTALLA ------------------------------------
+   Solo si hay JS y no hay "reducir movimiento" (.scrub-on): los elementos .reveal arrancan
+   un poco abajo y transparentes; main.js les pone .is-in al verlos. Si JS falla, se ven normales. */
+.scrub-on .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.scrub-on .reveal.is-in { opacity: 1; transform: none; }
+.scrub-on .steps .reveal:nth-child(2) { transition-delay: .08s; }
+.scrub-on .steps .reveal:nth-child(3) { transition-delay: .16s; }
+.scrub-on .salon.reveal { transform: none; }
+
+
+/* RESPONSIVE de las secciones */
+@media (max-width: 860px) {
+  .process__grid, .visit__grid, .full__cols { grid-template-columns: 1fr; }
+  .process__head { position: static; }
+  .footer__inner { grid-template-columns: 1fr; }
+  .salon__cap { left: var(--pad); }
+}
+@media (max-width: 560px) {
+  .nav { gap: .5rem; }
+  .nav .link { font-size: .75rem; letter-spacing: .08em; padding-inline: .25rem; }
+  .btn--sm { padding: 0 .875rem; font-size: .6875rem; letter-spacing: .06em; }
+  .brand { font-size: 1.125rem; }
+  .carousel__controls { gap: .5rem; }
+  .step { grid-template-columns: 3.75rem 1fr; }
+  .visit__cta .btn { flex: 1 1 100%; justify-content: center; }
+}
+@media (max-width: 420px) {
+  .nav .link[href="#proceso"] { display: none; }     /* en 390px el menú principal cabe sin apretarse */
+}
+
+
+/* 9. MOVIMIENTO REDUCIDO -------------------------------------------------
+   Sin transiciones ni animaciones; el hero ya es estático (no hay .scrub-on). */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .salon__img { transform: none; height: 100%; }
+}

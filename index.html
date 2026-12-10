@@ -1,0 +1,376 @@
+<!doctype html>
+<!--
+  CAFETERÍA S-CREATORS · Sitio de demostración
+  Un regalo de Sinsajo Creators para sus estudiantes.
+
+  Cómo leer este archivo:
+  - index.html  → la estructura (qué hay en la página)
+  - styles.css  → el aspecto (colores, tipografía, animaciones)
+  - main.js     → el comportamiento (el hero que avanza con el scroll, el carrusel)
+  Todo es HTML, CSS y JavaScript puro: sin frameworks y sin paso de compilación.
+-->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!--
+    Antes de que el navegador pinte nada, marcamos la página con dos clases:
+    - "js"       → hay JavaScript, así que se pueden usar animaciones y revelados.
+    - "scrub-on" → el visitante NO pidió "reducir movimiento", así que el hero
+                   avanza con el scroll. Si lo pidió, se ve el póster con los textos apilados.
+    main.js vuelve a revisar esto en vivo si la persona cambia su preferencia.
+  -->
+  <script>
+    (function () {
+      var r = document.documentElement;
+      r.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('scrub-on');
+    })();
+  </script>
+
+  <title>Cafetería S-Creators · Café de especialidad, tostado en casa</title>
+  <meta name="description" content="Café de especialidad tostado en casa. Espresso, panadería del día y un salón con luz de mañana. Sitio de demostración de Sinsajo Creators.">
+  <meta name="theme-color" content="#1E1510">
+
+  <!-- Es una demo para estudiantes: que los buscadores no la indexen. -->
+  <meta name="robots" content="noindex">
+
+  <!--
+    Vista previa al compartir el enlace.
+    Si publicas tu propia copia, cambia og:url y og:image por las direcciones
+    absolutas de tu sitio (por ejemplo https://tudominio.com/assets/hero-poster.jpg).
+  -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:title" content="Cafetería S-Creators (demo)">
+  <meta property="og:description" content="Sitio de demostración de Sinsajo Creators: cafetería ficticia, fotos y video generados con IA.">
+  <meta property="og:url" content="https://www.sinsajocreators.com/cafeterias/screators/">
+  <meta property="og:image" content="https://www.sinsajocreators.com/cafeterias/screators/assets/hero-poster.jpg">
+
+  <!-- Favicon dibujado en SVG dentro del propio HTML: una "S" cobre sobre espresso. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E1510'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='40' font-style='italic' text-anchor='middle' fill='%23C9A15B'%3ES%3C/text%3E%3C/svg%3E">
+
+  <!-- Tipografías de Google Fonts: Fraunces (títulos, serif editorial) e Inter (texto). Solo los pesos que se usan. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@400;500;600&display=swap">
+
+  <!-- El póster es lo primero que se ve: lo pedimos con prioridad. -->
+  <link rel="preload" as="image" href="assets/hero-poster.jpg" fetchpriority="high">
+
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+</head>
+
+<body>
+  <!-- Enlace para saltar directo al contenido (para teclado y lectores de pantalla). -->
+  <a class="skip" href="#menu">Saltar al contenido</a>
+
+  <!-- ENCABEZADO FIJO: transparente sobre el hero, sólido al salir de él (main.js pone .is-solid;
+       y .on-light, con fondo crema, cuando pasa sobre el carrusel o la carta). -->
+  <header class="site-header" id="top">
+    <a class="brand" href="#inicio" aria-label="S-Creators, volver al inicio">S-Creators</a>
+    <nav class="nav" aria-label="Principal">
+      <a class="link" href="#menu">Menú</a>
+      <a class="link" href="#proceso">Proceso</a>
+      <a class="btn btn--ghost btn--sm" id="nav-cta" href="#visita"><span>Cómo llegar</span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ================================================================
+         HERO · El video avanza con el scroll.
+         .hero mide unos 500vh de alto; dentro, .hero__stage se queda
+         "pegado" (sticky) a pantalla completa mientras uno baja.
+         ================================================================ -->
+    <section class="hero" id="inicio" aria-label="Portada">
+      <div class="hero__stage">
+
+        <!-- Póster: el primer cuadro. Sirve de respaldo si el video no carga. -->
+        <img class="hero__poster" src="assets/hero-poster.jpg" width="1920" height="1080" alt="" fetchpriority="high" decoding="async">
+
+        <!-- Último cuadro: solo se ve en el modo estático (movimiento reducido), con los textos apilados encima. -->
+        <img class="hero__final" src="assets/hero-final.jpg" width="1920" height="1080" alt="" loading="lazy" decoding="async">
+
+        <!--
+          El video se entrega SIN src y con preload="none": main.js lo descarga como Blob
+          (ver main.js) para que el scrub funcione en cualquier servidor.
+          Es decorativo: aria-hidden y fuera del orden de tabulación.
+        -->
+        <video class="hero__video" id="hero-video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+
+        <!-- Oscurecimiento suave y permanente para que ningún cuadro quede crudo detrás del texto. -->
+        <div class="hero__scrim" aria-hidden="true"></div>
+
+        <!-- Anillo de carga: se llena mientras llega el video. -->
+        <svg class="ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <circle class="ring__track" cx="24" cy="24" r="20" fill="none" stroke-width="2"/>
+          <circle class="ring__bar" cx="24" cy="24" r="20" fill="none" stroke-width="2" stroke-dasharray="126"/>
+        </svg>
+
+        <!--
+          Bandas de texto. Cada una es dueña de un tramo del scroll:
+          data-from y data-to van de 0 a 1 (0 = inicio del hero, 1 = reposo final).
+          Alternan izquierda y derecha para no tapar el centro, donde pasa la acción.
+        -->
+        <div class="bands">
+
+          <div class="band band--left band--brand" data-from="0" data-to="0.18">
+            <h1 class="band__brand" data-split>Cafetería <em>S-Creators</em></h1>
+            <p class="band__sub">Café de especialidad, tostado en casa. Abierto todos los días desde las 7:00 (fines de semana, 8:00) en Calle del Tostador 128.</p>
+            <p class="band__actions"><a class="btn btn--light" href="#menu"><span>Ver el menú</span></a></p>
+            <p class="cue" aria-hidden="true"><span class="cue__label">Desliza</span><span class="cue__line"></span></p>
+          </div>
+
+          <div class="band band--right" data-from="0.22" data-to="0.36">
+            <p class="band__head" data-split>El pan sale antes que el sol.</p>
+            <p class="band__sub">A las 5:30 ya huele en la calle; abrimos a las 7:00.</p>
+          </div>
+
+          <div class="band band--left" data-from="0.47" data-to="0.72">
+            <p class="band__head" data-split>Cada taza, a mano.</p>
+            <p class="band__sub">Dieciocho gramos, veintiocho segundos. Si el espresso no cae como debe, lo repetimos.</p>
+          </div>
+
+          <div class="band band--left band--final" data-from="0.86" data-to="1">
+            <p class="band__head" data-split>Tu café, como debe ser.</p>
+            <p class="band__actions">
+              <a class="btn btn--light" href="#visita"><span>Cómo llegar · a 1 cuadra</span></a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MENÚ · Carrusel tipo Apple (scroll-snap + flechas + puntos + arrastre)
+         ================================================================ -->
+    <section class="section menu" id="menu" aria-labelledby="menu-title">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow">Carta de la barra · 06 piezas</p>
+          <h2 class="display" id="menu-title">Lo que sale <em>de la barra</em></h2>
+        </header>
+      </div>
+
+      <div class="carousel" role="region" aria-roledescription="carrusel" aria-label="Productos de la barra">
+        <!-- Control segmentado: filtra las tarjetas por categoría (main.js). -->
+        <div class="carousel__switch" role="group" aria-label="Categoría" data-on="bebidas">
+          <button class="seg is-on" type="button" data-cat="bebidas" aria-pressed="true">Bebidas</button>
+          <button class="seg" type="button" data-cat="postres" aria-pressed="false">Postres</button>
+        </div>
+        <!-- La pista: se desplaza en horizontal y cada tarjeta se "imanta" al centro. -->
+        <div class="carousel__track" id="track" tabindex="0" role="group" aria-label="Fotos de la carta" aria-describedby="track-help">
+          <span id="track-help" hidden>Deslizar con las flechas del teclado o con el dedo</span>
+          <div class="card" role="group" aria-roledescription="diapositiva" aria-label="Espresso doble, 1 de 6"
+              data-cat="bebidas" data-name="Espresso doble" data-price="$3.20"
+              data-desc="Grano de Huila, 18 gramos molidos al momento y 28 segundos de extracción.">
+            <img src="assets/espresso.webp" width="1000" height="1250" alt="Espresso doble servido en una taza blanca pequeña" loading="lazy" decoding="async" draggable="false">
+          </div>
+          <div class="card" role="group" aria-roledescription="diapositiva" aria-label="Capuchino, 2 de 6"
+              data-cat="bebidas" data-name="Capuchino" data-price="$4.50"
+              data-desc="Doble espresso con leche entera texturizada a 62 grados y espuma fina.">
+            <img src="assets/capuchino.webp" width="1000" height="1250" alt="Capuchino con espuma de leche en una taza de cerámica" loading="lazy" decoding="async" draggable="false">
+          </div>
+          <div class="card" role="group" aria-roledescription="diapositiva" aria-label="Cold brew, 3 de 6"
+              data-cat="bebidas" data-name="Cold brew" data-price="$4.80"
+              data-desc="Reposa 18 horas en frío con grano de Nariño. Dulce, sin amargor, con hielo grande."
+          >
+            <img src="assets/coldbrew.webp" width="1000" height="1250" alt="Vaso de cold brew con hielo" loading="lazy" decoding="async" draggable="false">
+          </div>
+          <div class="card" role="group" aria-roledescription="diapositiva" aria-label="Croissant de mantequilla, 4 de 6"
+              data-cat="postres" data-name="Croissant de mantequilla" data-price="$3.90"
+              data-desc="Masa laminada con mantequilla de verdad, horneado cada mañana a las 5:30.">
+            <img src="assets/croissant.webp" width="1000" height="1250" alt="Croissant de mantequilla dorado" loading="lazy" decoding="async" draggable="false">
+          </div>
+          <div class="card" role="group" aria-roledescription="diapositiva" aria-label="Cheesecake de frutos rojos, 5 de 6"
+              data-cat="postres" data-name="Cheesecake de frutos rojos" data-price="$5.50"
+              data-desc="Base de galleta de mantequilla, queso crema horneado lento y compota de zarzamora.">
+            <img src="assets/cheesecake.webp" width="1000" height="1250" alt="Rebanada de cheesecake con frutos rojos" loading="lazy" decoding="async" draggable="false">
+          </div>
+          <div class="card" role="group" aria-roledescription="diapositiva" aria-label="Conchas de vainilla y chocolate, 6 de 6"
+              data-cat="postres" data-name="Conchas de vainilla y chocolate" data-price="$2.80"
+              data-desc="Pan de huevo suave con cubierta crujiente, amasado en la panadería de la casa.">
+            <img src="assets/conchas.webp" width="1000" height="1250" alt="Dos conchas, una de vainilla y otra de chocolate" loading="lazy" decoding="async" draggable="false">
+          </div>
+        </div>
+
+        <!-- El texto que cambia: aria-live para que los lectores de pantalla anuncien la pieza activa. -->
+        <div class="carousel__info" aria-live="polite" aria-atomic="true">
+          <div class="info" id="info">
+            <h3 class="info__name" id="info-name">Espresso doble</h3>
+            <p class="info__desc" id="info-desc">Grano de Huila, 18 gramos molidos al momento y 28 segundos de extracción.</p>
+            <p class="info__price" id="info-price">$3.20</p>
+          </div>
+        </div>
+
+        <div class="carousel__controls">
+          <button class="arrow" type="button" id="prev" aria-label="Producto anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="dots" id="dots" role="group" aria-label="Elegir producto"></div>
+          <button class="arrow" type="button" id="next" aria-label="Producto siguiente">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         PROCESO · Del grano a la taza (3 pasos con revelado al entrar en pantalla)
+         ================================================================ -->
+    <section class="section process" id="proceso" aria-labelledby="proceso-title">
+      <div class="wrap process__grid">
+        <header class="process__head reveal">
+          <p class="eyebrow eyebrow--light">Proceso</p>
+          <h2 class="display display--light" id="proceso-title">Del grano <em>a la taza</em></h2>
+          <p class="process__lead">Tres paradas, todas a menos de diez pasos una de otra.</p>
+        </header>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step__num" aria-hidden="true">01</span>
+            <div class="step__body">
+              <h3 class="step__title">Origen</h3>
+              <p>Compramos el grano directo a dos fincas de altura en Huila, a más de 1.700 metros. Café lavado, de cosecha reciente, con notas de panela y naranja.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step__num" aria-hidden="true">02</span>
+            <div class="step__body">
+              <h3 class="step__title">Tostado</h3>
+              <p>Tostamos en lotes de 12 kilos, martes y viernes de madrugada. Tueste medio, para que el dulzor quede adelante, y siete días de reposo antes de llegar a la barra.</p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step__num" aria-hidden="true">03</span>
+            <div class="step__body">
+              <h3 class="step__title">Barra</h3>
+              <p>Molemos al momento sobre una cafetera de cobre de dos grupos. Si una extracción se pasa de tiempo, se tira y se hace otra.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- Foto ancha con parallax leve: la imagen se mueve un poco más lento que la página. -->
+      <figure class="salon reveal">
+        <div class="salon__frame">
+          <img class="salon__img" src="assets/salon.webp" width="1600" height="895" alt="El salón de la cafetería con mesas de mármol, sillas de madera y luz dorada de la mañana" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="salon__cap">El salón, a las 7:40 de la mañana.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ================================================================
+         CARTA COMPLETA · dos columnas con precios y puntos guía
+         ================================================================ -->
+    <section class="section full" aria-labelledby="carta-title">
+      <div class="wrap">
+        <header class="section__head reveal">
+          <p class="eyebrow">Todo lo que servimos</p>
+          <h2 class="display" id="carta-title">La carta <em>completa</em></h2>
+        </header>
+
+        <div class="full__cols">
+          <div class="reveal">
+            <h3 class="col__title">Café</h3>
+            <dl class="price-list">
+              <div><dt>Espresso doble</dt><dd>$3.20</dd></div>
+              <div><dt>Americano</dt><dd>$3.40</dd></div>
+              <div><dt>Capuchino</dt><dd>$4.50</dd></div>
+              <div><dt>Flat white</dt><dd>$4.60</dd></div>
+              <div><dt>Latte de vainilla</dt><dd>$4.90</dd></div>
+              <div><dt>Cold brew</dt><dd>$4.80</dd></div>
+              <div><dt>Filtrado V60, origen del día</dt><dd>$5.20</dd></div>
+            </dl>
+          </div>
+          <div class="reveal">
+            <h3 class="col__title">Panadería</h3>
+            <dl class="price-list">
+              <div><dt>Croissant de mantequilla</dt><dd>$3.90</dd></div>
+              <div><dt>Conchas de vainilla y chocolate</dt><dd>$2.80</dd></div>
+              <div><dt>Cheesecake de frutos rojos</dt><dd>$5.50</dd></div>
+              <div><dt>Pan de plátano con nuez</dt><dd>$3.60</dd></div>
+              <div><dt>Galleta de avena y pasas</dt><dd>$2.40</dd></div>
+              <div><dt>Tostada de masa madre con aguacate</dt><dd>$7.50</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Cierre de la carta: lleva a la sección de horario. -->
+        <p class="full__cta"><a class="btn btn--dark" href="#visita"><span>Ven a probarlo · ver horario</span></a></p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         VISITA · horario, dirección y contacto (sin formularios: no se guardan datos)
+         ================================================================ -->
+    <section class="section visit" id="visita" aria-labelledby="visita-title">
+      <div class="wrap visit__grid">
+        <header class="reveal">
+          <p class="eyebrow eyebrow--light">Visita</p>
+          <h2 class="display display--light" id="visita-title">Calle del Tostador <em>128</em></h2>
+          <p class="visit__addr">Centro. A una cuadra de la plaza, con la puerta verde.</p>
+          <p class="visit__cta">
+            <a class="btn btn--light" href="https://www.google.com/maps/search/?api=1&amp;query=Calle+del+Tostador+128" target="_blank" rel="noopener"><span>Abrir en el mapa (dirección de ejemplo)<span class="sr-only"> (se abre en otra pestaña)</span></span></a>
+            <a class="btn btn--ghost" href="mailto:hola@example.com"><span>Escríbenos</span></a>
+          </p>
+          <!-- main.js lo reemplaza por el horario de hoy; sin JS queda este texto. -->
+          <p class="visit__hours-mini" id="hours-mini">Todos los días desde las 7:00</p>
+        </header>
+
+        <div class="reveal visit__side">
+          <!-- Mapa dibujado a mano en SVG: calles, una plaza y el pin en el número 128. Sin servicios externos. -->
+          <figure class="visit__photo">
+            <svg viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa dibujado: la cafetería está en Calle del Tostador 128, a una cuadra de la plaza">
+              <rect class="map__block" width="480" height="300"/>
+              <!-- Calles: trazo ancho oscuro + línea central punteada -->
+              <g class="map__street">
+                <path d="M0 70H480" stroke-width="20"/>
+                <path class="map__main" d="M0 160H480" stroke-width="28"/>
+                <path d="M0 250H480" stroke-width="20"/>
+                <path d="M90 0V300" stroke-width="20"/>
+                <path d="M240 0V300" stroke-width="20"/>
+                <path d="M390 0V300" stroke-width="20"/>
+              </g>
+              <g class="map__line">
+                <path d="M0 70H480M0 250H480M90 0V300M240 0V300M390 0V300"/>
+              </g>
+              <!-- La plaza, una cuadra al este de la cafetería -->
+              <rect class="map__plaza" x="252" y="82" width="126" height="66" rx="6"/>
+              <text class="map__label" x="315" y="119" text-anchor="middle" aria-hidden="true">Plaza</text>
+              <text class="map__label" x="312" y="168" text-anchor="middle" aria-hidden="true">Calle del Tostador</text>
+              <!-- Pin en el 128 -->
+              <g transform="translate(165 160)" aria-hidden="true">
+                <path class="map__pin" d="M0 0C-4-9-13-15-13-26A13 13 0 0 1 13-26C13-15 4-9 0 0Z"/>
+                <circle class="map__pin-dot" cy="-26" r="5"/>
+              </g>
+              <text class="map__num" x="165" y="196" text-anchor="middle" aria-hidden="true">N.º 128</text>
+            </svg>
+          </figure>
+          <h3 class="col__title col__title--light">Horario</h3>
+          <dl class="price-list price-list--light">
+            <div><dt>Lunes a viernes</dt><dd>7:00 a 19:00</dd></div>
+            <div><dt>Sábado y domingo</dt><dd>8:00 a 15:00</dd></div>
+          </dl>
+          <p class="visit__note">Sin reservas: llegas, pides en la barra y siempre hay una mesa junto a la ventana.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE -->
+  <footer class="footer">
+    <div class="wrap footer__inner">
+      <p class="footer__credit">Creado por <a class="link link--light" href="https://www.sinsajocreators.com" target="_blank" rel="noopener">Sinsajo Creators</a></p>
+      <p class="footer__legal">Cafetería ficticia. Sitio de demostración hecho para los estudiantes de Sinsajo Creators. Fotos y video generados con IA.</p>
+      <p class="footer__copy">© 2026</p>
+    </div>
+  </footer>
+
+</body>
+</html>

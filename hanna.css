@@ -1,0 +1,128 @@
+/* ==========================================================================
+   CAFETERÍA S-CREATORS · Estilos del chat con Hanna
+   Usa las variables de styles.css (paleta y tipografías). Todo cuelga de .hanna.
+   ========================================================================== */
+
+/* El botón flotante, abajo a la derecha. */
+.hanna__abrir {
+  position: fixed; z-index: 45;
+  right: calc(1.25rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  display: inline-flex; align-items: center; justify-content: center; gap: .625rem;
+  min-width: 3.25rem; height: 3.25rem; padding: 0 1.25rem;
+  font: 600 .875rem/1 var(--sans); color: var(--crema);
+  background: var(--espresso); border: 1px solid var(--laton); border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(20, 13, 9, .35); cursor: pointer;
+}
+.hanna__abrir svg { width: 1.375rem; height: 1.375rem; flex: none; }
+.hanna.is-esquivando .hanna__abrir:not(:focus-visible) { opacity: 0; transform: translateY(8px); pointer-events: none; }
+
+/* Con el panel abierto el botón sobra: se cierra con la X o con Escape. */
+.hanna.is-abierto .hanna__abrir { visibility: hidden; }
+
+/* El panel. En escritorio es una ventana en la esquina del botón. */
+.hanna__panel {
+  position: fixed; z-index: 60;
+  right: calc(1.25rem + env(safe-area-inset-right, 0px));
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column;
+  width: min(24rem, 100vw - 2.5rem);
+  height: min(38rem, 100vh - 7rem); height: min(38rem, 100dvh - 7rem);
+  overflow: hidden; overscroll-behavior: contain;
+  background: var(--crema); color: var(--tinta);
+  border: 1px solid rgba(42, 30, 23, .25); border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(20, 13, 9, .45);
+  font: 400 .9375rem/1.5 var(--sans);
+}
+.hanna__panel[hidden], .hanna__rapidas[hidden] { display: none; }
+.hanna__panel :focus-visible { outline: 2px solid var(--cobre-oscuro); outline-offset: 2px; }
+
+.hanna__cabeza {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  padding: .625rem .625rem .625rem 1rem; background: var(--espresso); color: var(--crema);
+}
+.hanna__titulo { margin: 0; font: italic 400 1.375rem/1.2 var(--serif); }
+.hanna__titulo span { display: block; font: 400 .8125rem/1.4 var(--sans); color: rgba(242, 232, 218, .82); }
+.hanna__cerrar {
+  flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; padding: 0;
+  color: var(--crema); background: none; border: 0; border-radius: 50%; cursor: pointer;
+}
+.hanna__cerrar svg { width: 1.25rem; height: 1.25rem; }
+.hanna__panel .hanna__cerrar:focus-visible { outline-color: var(--laton); outline-offset: -2px; }
+
+.hanna__mensajes {
+  position: relative; flex: 1; min-height: 3rem; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: .625rem; padding: 1rem;
+}
+.hanna__panel .hanna__mensajes:focus-visible { outline-offset: -2px; }
+/* pre-wrap respeta los saltos de línea que mande el servidor. */
+.hanna__msg { flex: none; max-width: 88%; padding: .625rem .875rem; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hanna__msg--bot { align-self: flex-start; background: #FBF6EE; border: 1px solid rgba(42, 30, 23, .14); border-bottom-left-radius: 4px; }
+.hanna__msg--yo { align-self: flex-end; background: var(--espresso); color: var(--crema); border-bottom-right-radius: 4px; }
+.hanna__msg a, .hanna__aviso a { color: var(--cobre-oscuro); text-underline-offset: 3px; }
+.hanna__espera { flex: none; margin: 0; font-size: .8125rem; color: var(--tinta-suave); }
+
+.hanna__rapidas { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0 1rem .5rem; }
+.hanna__rapida {
+  min-height: 2.75rem; padding: 0 .875rem; font: 500 .8125rem/1.2 var(--sans);
+  color: var(--tinta); background: transparent; border: 1px solid var(--tinta-suave); border-radius: 999px; cursor: pointer;
+}
+a.hanna__rapida { display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+
+.hanna__form { display: flex; gap: .5rem; padding: .5rem 1rem; border-top: 1px solid rgba(42, 30, 23, .14); }
+.hanna__texto {
+  flex: 1; min-width: 0; height: 2.75rem; padding: 0 .875rem;
+  font: 400 1rem/1.2 var(--sans); color: var(--tinta);           /* 16px: iOS no hace zoom al escribir */
+  background: #FBF6EE; border: 1px solid var(--tinta-suave); border-radius: 999px;
+}
+.hanna__texto::placeholder { color: var(--tinta-suave); }
+.hanna__enviar {
+  min-width: 2.75rem; height: 2.75rem; padding: 0 1rem; font: 600 .8125rem/1 var(--sans);
+  color: var(--crema); background: var(--espresso); border: 1px solid var(--espresso); border-radius: 999px; cursor: pointer;
+}
+.hanna__enviar:disabled { opacity: .5; cursor: default; }
+.hanna__aviso {
+  margin: 0; padding: 0 1rem calc(.75rem + env(safe-area-inset-bottom, 0px));
+  font-size: .75rem; line-height: 1.45; color: var(--tinta-suave);
+}
+.hanna__aviso a { white-space: nowrap; }
+
+/* Hueco al final del pie para que el botón no quede encima del aviso de demostración. */
+.hanna-activa .footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+
+/* --- Celular: píldora "Hanna" y panel a todo el ancho, pegado abajo --- */
+@media (max-width: 600px) {
+  .hanna__abrir {
+    right: calc(.75rem + env(safe-area-inset-right, 0px));
+    bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
+    min-width: 0; height: 3rem; padding: 0 1rem; gap: .5rem;
+  }
+  /* Se lee "Hanna"; el "Habla con" oculto sigue siendo parte del nombre del botón. */
+  .hanna__largo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Los textos del hero suben un poco para que la píldora quede libre debajo. */
+  .hanna-activa.scrub-on .band { bottom: max(4.5rem, 9svh); }
+  .hanna__panel {
+    left: 0; right: 0; bottom: var(--vv-abajo, 0px); width: auto;
+    height: min(40rem, 100vh - .5rem); height: min(40rem, calc(var(--vv-alto, 100dvh) - .5rem));
+    border-radius: 16px 16px 0 0; border-width: 1px 0 0;
+  }
+}
+/* Pantallas bajas (celular de lado): el panel usa todo el alto. */
+@media (max-height: 520px) {
+  .hanna__panel { bottom: var(--vv-abajo, 0px); height: calc(var(--vv-alto, 100dvh) - .5rem); }
+  .hanna__titulo span { display: inline; margin-left: .5rem; }
+}
+.hanna-sin-scroll { overflow: hidden; }
+
+/* Transiciones solo para quien no pidió reducir movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  .hanna__abrir { transition: opacity .2s var(--ease), transform .2s var(--ease); }
+  /* El panel crece desde la esquina al abrir (180 ms) y se recoge al cerrar (120 ms). */
+  .hanna__panel {
+    transform-origin: bottom right;
+    transition: opacity .18s var(--ease), transform .18s var(--ease);
+    transition: opacity .18s var(--ease), transform .18s var(--ease), display .18s allow-discrete;
+  }
+  .hanna__panel[hidden] { opacity: 0; transform: scale(.96); pointer-events: none; transition-duration: .12s; }
+  @starting-style { .hanna__panel:not([hidden]) { opacity: 0; transform: scale(.96); } }
+}

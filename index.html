@@ -6,7 +6,8 @@
   Cómo leer este archivo:
   - index.html  → la estructura (qué hay en la página)
   - styles.css  → el aspecto (colores, tipografía, animaciones)
-  - main.js     → el comportamiento (el hero que avanza con el scroll, el carrusel)
+  - main.js     → el comportamiento (las escenas que avanzan con el scroll, el carrusel)
+  - hanna.js y hanna.css → el chat con Hanna (opcional: tu copia funciona sin él)
   Todo es HTML, CSS y JavaScript puro: sin frameworks y sin paso de compilación.
 -->
 <html lang="es">
@@ -60,7 +61,10 @@
   <link rel="preload" as="image" href="assets/hero-poster.jpg" fetchpriority="high">
 
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="hanna.css">
   <script src="main.js" defer></script>
+  <!-- El chat con Hanna: solo se enciende en la versión publicada por Sinsajo (ver hanna.js). -->
+  <script src="hanna.js" defer></script>
 </head>
 
 <body>
@@ -141,6 +145,58 @@
             </p>
           </div>
 
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         DE LA TAZA A LA MESA · Segunda escena con scroll.
+         Se monta sobre el final del hero (100svh) y su primer cuadro es igual
+         al último del hero: así no se nota el cambio. Al bajar, la foto se
+         cierra en un círculo y alrededor entran las seis piezas de la barra.
+         Sin JS o con movimiento reducido no se muestra: la carta de abajo
+         ya enseña lo mismo.
+         ================================================================ -->
+    <section class="mesa" aria-labelledby="mesa-title">
+      <div class="mesa__stage">
+        <div class="mesa__lienzo">
+
+          <!-- Sombra del círculo (va aparte: el recorte de la foto se comería la suya). -->
+          <div class="mesa__sombra" aria-hidden="true"></div>
+
+          <!-- La taza: el último cuadro del hero con su mismo velo. -->
+          <div class="mesa__foto" aria-hidden="true">
+            <img class="mesa__img" src="assets/hero-final.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async">
+            <div class="hero__scrim"></div>
+          </div>
+
+          <!-- main.js copia aquí la banda final del hero, que se desvanece al empezar. -->
+          <div class="mesa__eco" aria-hidden="true"></div>
+
+          <h2 class="display mesa__title" id="mesa-title" data-split>Y de la taza, <em>a la mesa.</em></h2>
+
+          <!-- Las seis fotos son adorno: la carta de abajo las describe una por una. -->
+          <div class="mesa__piezas" aria-hidden="true">
+            <!-- Lleva el fondo claro de las fotos a blanco; con "multiply" (styles.css) ese blanco desaparece.
+                 Es una curva: los medios tonos suben un poco y las luces del fondo llegan a blanco puro. -->
+            <svg width="0" height="0" focusable="false">
+              <filter id="mesa-blanco" color-interpolation-filters="sRGB">
+                <feComponentTransfer>
+                  <feFuncR type="table" tableValues="0 0.058 0.116 0.174 0.232 0.29 0.348 0.406 0.464 0.522 0.58 0.638 0.696 0.754 0.812 0.906 1 1 1 1 1"/>
+                  <feFuncG type="table" tableValues="0 0.065 0.13 0.195 0.26 0.325 0.39 0.455 0.52 0.585 0.65 0.715 0.78 0.89 1 1 1 1 1 1 1"/>
+                  <feFuncB type="table" tableValues="0 0.074 0.148 0.222 0.296 0.37 0.444 0.518 0.592 0.666 0.74 0.87 1 1 1 1 1 1 1 1 1"/>
+                </feComponentTransfer>
+              </filter>
+            </svg>
+            <img src="assets/espresso.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async" draggable="false">
+            <img src="assets/capuchino.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async" draggable="false">
+            <img src="assets/coldbrew.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async" draggable="false">
+            <img src="assets/croissant.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async" draggable="false">
+            <img src="assets/cheesecake.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async" draggable="false">
+            <img src="assets/conchas.webp" width="1000" height="1250" alt="" loading="lazy" decoding="async" draggable="false">
+          </div>
+
+          <p class="mesa__cta"><a class="btn btn--dark btn--sm" href="#carta"><span>Ver la carta completa</span></a></p>
         </div>
       </div>
     </section>
@@ -267,7 +323,7 @@
     <!-- ================================================================
          CARTA COMPLETA · dos columnas con precios y puntos guía
          ================================================================ -->
-    <section class="section full" aria-labelledby="carta-title">
+    <section class="section full" id="carta" aria-labelledby="carta-title">
       <div class="wrap">
         <header class="section__head reveal">
           <p class="eyebrow">Todo lo que servimos</p>
@@ -306,7 +362,7 @@
     </section>
 
     <!-- ================================================================
-         VISITA · horario, dirección y contacto (sin formularios: no se guardan datos)
+         VISITA · horario, dirección y contacto (sin formularios; ver aviso legal)
          ================================================================ -->
     <section class="section visit" id="visita" aria-labelledby="visita-title">
       <div class="wrap visit__grid">

@@ -11,6 +11,8 @@
         2c. Cargar el video como Blob con anillo de progreso
         2d. Saltos controlados + interpolación suave (requestAnimationFrame)
         2e. Activar / desactivar según "reducir movimiento"
+        2f. De la taza a la mesa: la segunda escena, que sigue donde acaba el hero
+            (comparte el bucle de 2d; su código va antes de 2d)
    3. Carrusel del menú (3b. horario de hoy)
    4. Revelado al entrar en pantalla y parallax
    ========================================================================== */
@@ -36,29 +38,32 @@
   /* 1. ENCABEZADO -------------------------------------------------------- */
   const header = $('.site-header');
   const hero = $('.hero');
-  const navCta = $('#nav-cta');                       // el botón "Cómo llegar" del encabezado
   const lightSections = $$('.menu, .full');           // secciones de fondo crema
+  const mesa = $('.mesa');                            // la segunda escena (2f)
+  let mesaClara = false;                              // true cuando el crema ya asomó bajo el encabezado
   let headerSolid = null;
   let headerLight = null;
 
   function updateHeader() {
     // Sólido cuando el hero ya salió por arriba de la pantalla.
-    const solid = hero.getBoundingClientRect().bottom <= header.offsetHeight + 1;   // +1: margen por decimales de píxel
+    let solid = hero.getBoundingClientRect().bottom <= header.offsetHeight + 1;   // +1: margen por decimales de píxel
     // Claro cuando la franja del encabezado está sobre el carrusel o la carta.
     const y = header.offsetHeight / 2;
-    const light = solid && lightSections.some((s) => {
+    let light = solid && lightSections.some((s) => {
       const r = s.getBoundingClientRect();
       return r.top <= y && r.bottom > y;
     });
+    // Mientras "De la taza a la mesa" está bajo el encabezado, manda ella:
+    // transparente sobre la foto completa y claro en cuanto aparece el crema.
+    if (mesa.classList.contains('is-live')) {
+      const m = mesa.getBoundingClientRect();
+      if (m.top <= y && m.bottom > y) solid = light = mesaClara;
+    }
     if (solid !== headerSolid || light !== headerLight) {          // escribimos en el DOM solo si algo cambió
       headerSolid = solid;
       headerLight = light;
       header.classList.toggle('is-solid', solid);
       header.classList.toggle('on-light', light);
-      // El botón cambia de piel para no ser igual al del hero: contorno sobre el video,
-      // crema sobre fondo oscuro y oscuro sobre fondo crema.
-      navCta.classList.remove('btn--ghost', 'btn--light', 'btn--dark');
-      navCta.classList.add(!solid ? 'btn--ghost' : light ? 'btn--dark' : 'btn--light');
     }
   }
 
@@ -222,6 +227,139 @@
     });
   }
 
+  /* 2f. De la taza a la mesa. Su primer cuadro es idéntico al último del hero; con el scroll
+     la foto se cierra en un círculo, entran las seis piezas, el título y el botón a la carta. */
+  const mesaStage = $('.mesa__stage');
+  const mesaLienzo = $('.mesa__lienzo');
+  const mesaFoto = $('.mesa__foto');
+  const mesaSombra = $('.mesa__sombra');
+  const mesaImg = $('.mesa__img');
+  const mesaEco = $('.mesa__eco');
+  const mesaTitle = $('.mesa__title');
+  const mesaPiezas = $$('.mesa__piezas img');
+  const mesaCta = $('.mesa__cta');
+  let mesaOnScreen = false;
+  let medidas = null;                     // geometría calculada al cargar y al cambiar el tamaño
+
+  // Copia de la banda final del hero (texto, sombra y botón) para que no desaparezca de golpe.
+  const eco = $('.band--final').cloneNode(true);
+  eco.style.cssText = 'opacity:1;--k:1';
+  $$('a', eco).forEach((a) => { a.tabIndex = -1; });      // el teclado usa el botón original
+  mesaEco.append(eco);
+
+  function mesaProgress() {
+    const r = mesa.getBoundingClientRect();
+    const range = r.height - mesaStage.offsetHeight;
+    return range > 0 ? clamp(-r.top / range, 0, 1) : 0;
+  }
+
+  // Todo lo que depende del tamaño de la pantalla se calcula aquí, no en cada cuadro.
+  function medirMesa() {
+    const W = mesaLienzo.clientWidth, H = mesaLienzo.clientHeight;
+    if (!W || !H) return;
+    // La foto, colocada igual que object-fit: cover (así coincide con el hero).
+    const sc = Math.max(W / 1600, H / 900);
+    const iw = 1600 * sc, ih = 900 * sc, ix = (W - iw) / 2, iy = (H - ih) / 2;
+    Object.assign(mesaImg.style, { width: iw + 'px', height: ih + 'px', left: ix + 'px', top: iy + 'px' });
+    // Centro y radio del círculo que encierra la taza (en fracciones de la foto).
+    const cx = ix + iw * 0.522, cy = iy + ih * 0.689, R = iw * 0.175;
+    mesaFoto.style.transformOrigin = `${cx}px ${cy}px`;
+
+    // El hueco libre entre el título y el botón es la "mesa".
+    const top = mesaTitle.offsetTop + mesaTitle.offsetHeight + 8;
+    const area = mesaCta.offsetTop - 12 - top;
+    let w, D, ty, pos;                    // ancho de pieza, diámetro y altura del círculo, lugares
+    if (W > 720 && W > H) {
+      // Apaisado: la taza al centro y tres piezas en arco a cada lado.
+      const u = Math.min(W / 1280, area / 500, 1.35);
+      w = 210 * u;
+      D = 300 * u;
+      ty = top + area / 2;
+      const arco = [[465, -118, -0.5], [285, 8, 0], [465, 134, 0.6]];   // [x, y, desde dónde entra]
+      pos = [-1, 1].flatMap((lado) => arco.map(([x, y, dy]) => ({ x: W / 2 + lado * x * u, y: ty + y * u, dx: lado, dy })));
+    } else {
+      // Vertical: tres arriba, la taza en medio y tres abajo.
+      const gap = 8;
+      w = Math.min((W - 24 - 2 * gap) / 3, 200);
+      const minD = Math.min(130, area * 0.28);
+      if (area - 2.5 * w - 2 * gap < minD) w = (area - 2 * gap - minD) / 2.5;   // pantalla baja: piezas más chicas
+      const h = w * 1.25;
+      D = Math.min(area - 2 * h - 2 * gap, W * 0.62, 360);
+      const start = top + (area - (2 * h + D + 2 * gap)) / 2;
+      ty = start + h + gap + D / 2;
+      pos = mesaPiezas.map((_, i) => ({
+        x: W / 2 + ((i % 3) - 1) * (w + gap),
+        y: i < 3 ? start + h / 2 : ty + D / 2 + gap + h / 2,
+        dx: (i % 3) - 1,
+        dy: i < 3 ? -0.5 : 0.5,
+      }));
+    }
+    mesaPiezas.forEach((img) => { img.style.width = w + 'px'; img.style.height = w * 1.25 + 'px'; });
+    // La sombra espera donde terminará el círculo.
+    Object.assign(mesaSombra.style, { width: D + 'px', height: D + 'px', left: (W - D) / 2 + 'px', top: ty - D / 2 + 'px' });
+    medidas = { W, H, cx, cy, R, tx: W / 2, ty, s: D / (2 * R), w, pos };
+  }
+
+  function pintarMesa(p) {
+    if (!medidas) return;
+    const { W, H, cx, cy, R, tx, ty, s, w, pos } = medidas;
+    const e = smoothstep(p, 0.05, 0.42);                       // cuánto se ha cerrado el cuadro
+    const velo = 1 - smoothstep(p, 0.03, 0.18);
+    // El recorte va de la pantalla entera al cuadrado de la taza, redondeándose hasta ser círculo.
+    const arriba = (cy - R) * e, izq = (cx - R) * e;
+    const der = (W - cx - R) * e, abajo = (H - cy - R) * e;
+    const escala = 1 + (s - 1) * e;
+    const dx = (tx - cx) * e, dy = (ty - cy) * e;
+    mesaFoto.style.clipPath = `inset(${arriba}px ${der}px ${abajo}px ${izq}px round ${R * e}px)`;
+    mesaFoto.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${escala})`;
+    mesaSombra.style.opacity = smoothstep(p, 0.38, 0.46);      // solo cuando el círculo ya llegó a su sitio
+    $('.hero__scrim', mesaFoto).style.opacity = velo;
+    mesaStage.style.setProperty('--noche', velo);
+
+    const o = 1 - smoothstep(p, 0.01, 0.12);                   // la banda copiada se despide
+    mesaEco.style.opacity = o;
+    mesaEco.style.visibility = o > 0 ? '' : 'hidden';
+    eco.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
+
+    mesaTitle.style.setProperty('--k', clamp((p - 0.32) / 0.24, 0, 1).toFixed(3));
+
+    const lejos = Math.min(W, H) * 0.3;                        // desde qué distancia entran las piezas
+    const deriva = 6 * clamp((p - 0.6) / 0.4, 0, 1);           // al final no quedan congeladas: suben 6px con el scroll
+    mesaPiezas.forEach((img, i) => {
+      const t0 = 0.22 + (i % 3) * 0.05 + (i > 2 ? 0.025 : 0);
+      const q = smoothstep(p, t0, t0 + 0.24);
+      const { x, y, dx: ex, dy: ey } = pos[i];
+      img.style.opacity = Math.min(1, q * 1.4);
+      img.style.transform = `translate3d(${x - w / 2 + ex * lejos * (1 - q)}px, ${y - w * 0.625 + ey * lejos * (1 - q) - deriva}px, 0) scale(${0.86 + 0.14 * q})`;
+    });
+
+    const c = smoothstep(p, 0.55, 0.65);
+    mesaCta.style.opacity = c;
+    mesaCta.style.transform = `translateY(${(1 - c) * 16}px)`;
+    mesaCta.firstElementChild.style.pointerEvents = c > 0.5 ? 'auto' : 'none';
+
+    // ¿Ya asoma el crema bajo el encabezado? (el borde del cuadro bajó o se separó del lado)
+    const clara = cy + (arriba - cy) * escala + dy > header.offsetHeight / 2 || cx + (izq - cx) * escala + dx > 40;
+    if (clara !== mesaClara) { mesaClara = clara; updateHeader(); }
+  }
+
+  // Fuera de pantalla no se calcula nada; al acercarse se piden ya las fotos.
+  new IntersectionObserver(([e]) => {
+    mesaOnScreen = e.isIntersecting;
+    if (!mesaOnScreen || !scrubOn) return;
+    mesaPiezas.forEach((img) => { img.loading = 'eager'; });
+    onScroll();
+  }).observe(mesa);
+
+  // Si el título cambia de alto cuando llega la tipografía, se vuelve a medir.
+  document.fonts.ready.then(() => { if (scrubOn) { medirMesa(); pintarMesa(mShown); } });
+
+  // Teclado: si el botón recibe el foco antes de verse, avanzamos hasta que se vea.
+  mesaCta.addEventListener('focusin', () => {
+    if (mesaProgress() >= 0.65) return;
+    window.scrollTo({ top: mesa.offsetTop + (mesa.offsetHeight - mesaStage.offsetHeight) * 0.8, behavior: 'instant' });
+  });
+
   /* 2d. Saltos controlados: nunca escribimos currentTime mientras un salto anterior sigue en curso.
      Si llegan varios pedidos, nos quedamos solo con el más nuevo. */
   let seekBusy = false;
@@ -245,20 +383,29 @@
   let heroOnScreen = true;
   let scrubOn = false;
 
+  let mTarget = 0, mShown = 0;                                // lo mismo para la segunda escena
+
   function tick(now) {
     const dt = Math.min(100, now - (lastTick || now));
     lastTick = now;
     const k = 0.16;                                           // suavizado por cuadro a 60 fps
-    shown += (target - shown) * (1 - Math.pow(1 - k, dt / 16.667));
-    if (Math.abs(target - shown) < 0.0005) { shown = target; rafId = null; lastTick = 0; }
+    const paso = 1 - Math.pow(1 - k, dt / 16.667);
+    shown += (target - shown) * paso;
+    mShown += (mTarget - mShown) * paso;
+    if (Math.abs(target - shown) < 0.0005) shown = target;
+    if (Math.abs(mTarget - mShown) < 0.0005) mShown = mTarget;
+    if (shown === target && mShown === mTarget) { rafId = null; lastTick = 0; }
     else rafId = requestAnimationFrame(tick);
-    requestSeek(timeAt(shown));
-    updateBands(shown);
+    if (heroOnScreen) { requestSeek(timeAt(shown)); updateBands(shown); }
+    if (mesaOnScreen) pintarMesa(mShown);
   }
 
   function onScroll() {
     target = heroProgress();
-    if (rafId === null && heroOnScreen) rafId = requestAnimationFrame(tick);
+    mTarget = mesaProgress();
+    // La escena se hace visible solo cuando el hero ya llegó al final y su escenario se pegó arriba.
+    mesa.classList.toggle('is-live', mesa.getBoundingClientRect().top < -1);
+    if (rafId === null && (heroOnScreen || mesaOnScreen)) rafId = requestAnimationFrame(tick);
   }
 
   // El bucle no corre mientras el hero está fuera de pantalla.
@@ -267,7 +414,8 @@
   // Si alguien llega con Tab a un botón de la banda final (aún invisible), lo llevamos al reposo final.
   // 'instant' ignora el scroll suave del CSS: el foco no se queda esperando a un botón sin ver.
   $('.band--final').addEventListener('focusin', () => {
-    if (!root.classList.contains('scrub-on') || heroProgress() > 0.8) return;
+    // (si la segunda escena ya lo cubre, también hay que volver)
+    if (!root.classList.contains('scrub-on') || (heroProgress() > 0.8 && !mesa.classList.contains('is-live'))) return;
     window.scrollTo({ top: hero.offsetTop + hero.offsetHeight - stage.offsetHeight, behavior: 'instant' });
   });
   // Lo mismo con "Ver el menú" (banda de la marca): si el hero ya pasó el inicio, volvemos arriba.
@@ -286,6 +434,9 @@
     bands.forEach((b) => { b.op = -1; b.k = -1; });
     shown = target = heroProgress();
     updateBands(shown);
+    medirMesa();
+    mShown = mTarget = mesaProgress();
+    pintarMesa(mShown);
     // Rampa de armado de la primera banda: de 0 a 1 en ~1.1 s, para que el hero abra con texto.
     const t0 = performance.now();
     const loadTick = (now) => {
@@ -295,6 +446,7 @@
     };
     requestAnimationFrame(loadTick);
     onScroll();
+    updateHeader();
   }
 
   function disableScrub() {
@@ -303,6 +455,9 @@
     root.classList.remove('scrub-on');
     removeEventListener('scroll', onScroll);
     if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    mesa.classList.remove('is-live');                       // el CSS ya oculta la segunda escena
+    mesaClara = false;
+    updateHeader();
     // Quitamos los estilos que escribió el scrub para que el modo estático se vea limpio.
     bands.forEach(({ el }) => { el.style.opacity = ''; el.style.pointerEvents = ''; el.style.removeProperty('--k'); });
     $$('.reveal').forEach((el) => el.classList.add('is-in'));
@@ -320,7 +475,7 @@
     requestAnimationFrame(() => { headerRaf = false; updateHeader(); });
   };
   addEventListener('scroll', onScrollHeader, { passive: true });
-  addEventListener('resize', () => { onScrollHeader(); if (scrubOn) onScroll(); });
+  addEventListener('resize', () => { onScrollHeader(); if (scrubOn) { medirMesa(); pintarMesa(mShown); onScroll(); } });
   updateHeader();
 
 

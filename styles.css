@@ -7,7 +7,7 @@
    2. Base y utilidades
    3. Enlaces y botones (microinteracciones)
    4. Encabezado fijo
-   5. Hero (el video que avanza con el scroll)
+   5. Hero (el video que avanza con el scroll) (5b. de la taza a la mesa)
    6. Secciones: menú (carrusel), proceso, carta, visita
    7. Pie (7b. página de aviso legal)
    8. Revelado al entrar en pantalla
@@ -193,6 +193,10 @@ ul, ol { list-style: none; }
   box-shadow: 0 1px 0 rgba(42, 30, 23, .12);
 }
 .site-header.on-light :focus-visible { outline-color: var(--cobre-oscuro); }
+/* "Cómo llegar" va siempre en contorno; sobre crema, con trazo y texto oscuros. */
+.site-header.on-light .btn--ghost { --fill: var(--tinta); color: var(--tinta); }
+.site-header.on-light .btn--ghost:focus-visible { color: var(--crema); }
+@media (hover: hover) { .site-header.on-light .btn--ghost:hover { color: var(--crema); } }
 .is-solid .brand { text-shadow: none; }
 .nav { display: flex; align-items: center; gap: clamp(1.1rem, 3vw, 2.5rem); }
 .nav .link { display: inline-flex; align-items: center; min-height: 44px; font: 500 .8125rem/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; text-shadow: 0 1px 10px rgba(20, 13, 9, .6); }
@@ -377,11 +381,66 @@ ul, ol { list-style: none; }
 }
 
 
+/* 5b. DE LA TAZA A LA MESA ---------------------------------------------
+   Segunda escena. Se monta sobre el último tramo del hero (margen negativo) y
+   queda invisible hasta que su escenario se pega arriba: en ese instante se ve
+   igual que el final del hero. main.js escribe solo transform, opacity y clip-path. */
+.mesa { display: none; }
+.scrub-on .mesa {
+  display: block; position: relative;
+  height: 200vh; margin-top: -100vh; margin-top: -100svh;
+  pointer-events: none;               /* mientras está invisible no tapa el botón del hero */
+}
+.mesa__stage {
+  position: sticky; top: 0; height: 100vh; height: 100lvh;
+  overflow: hidden; isolation: isolate;
+  background: var(--crema-2);         /* el mismo crema de la carta: empalman sin franja */
+  visibility: hidden;
+}
+.mesa.is-live .mesa__stage { visibility: visible; }
+/* El botón "Ver la carta completa" sigue alcanzable con Tab antes de que la escena se vea (main.js la trae al recibir el foco). */
+.mesa:not(.is-live) .mesa__cta:not(:focus-within) { opacity: 0 !important; }
+.mesa :focus-visible { outline-color: var(--cobre-oscuro); }
+/* En el celular, la franja que deja la barra del navegador sigue oscura mientras la foto está completa. */
+.mesa__stage::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100svh; bottom: 0;
+  background: var(--espresso); opacity: var(--noche, 1);
+}
+.mesa__lienzo { position: relative; height: 100vh; height: 100svh; }
+.mesa__sombra { position: absolute; border-radius: 50%; box-shadow: 8px 24px 30px rgb(43 26 18 / .25); opacity: 0; }
+.mesa__foto { position: absolute; inset: 0; will-change: transform; }
+.mesa__img { position: absolute; max-width: none; }   /* tamaño y lugar los calcula main.js (igual que object-fit: cover) */
+.mesa__eco { position: absolute; inset: 0; }
+.mesa__title {
+  position: absolute; left: 1.25rem; right: 1.25rem;
+  top: calc(var(--header-h) + clamp(1.5rem, 6svh, 3.5rem));
+  max-width: none; text-align: center;
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
+}
+.mesa__piezas img {
+  position: absolute; left: 0; top: 0; max-width: none; aspect-ratio: 4 / 5; object-fit: cover; opacity: 0;
+  -webkit-mask-image: radial-gradient(ellipse 50% 48% at 50% 54%, #000 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 48% at 50% 54%, #000 70%, transparent 100%);
+  filter: url(#mesa-blanco); mix-blend-mode: multiply;   /* sin rectángulo claro alrededor de cada pieza */
+  will-change: transform, opacity;
+}
+.mesa__cta {
+  position: absolute; left: 0; right: 0; bottom: max(1.25rem, 4svh);
+  display: flex; justify-content: center; opacity: 0;
+  visibility: visible;
+}
+.scrub-on .mesa + .menu { padding-top: 2rem; }   /* la escena ya dio aire arriba de la carta */
+@media (max-width: 720px) { .scrub-on .mesa { height: 190vh; height: 190svh; } }
+@media (max-width: 600px) { .mesa__cta { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); } }   /* debajo queda el botón del chat */
+@media (max-height: 520px) { .mesa__title { font-size: 1.75rem; top: calc(var(--header-h) + .25rem); } .mesa__cta { bottom: .5rem; } }
+
+
 /* 6. SECCIONES ---------------------------------------------------------- */
 
 /* ---- MENÚ / CARRUSEL ---- */
 .menu { background: var(--crema-2); padding-bottom: clamp(4.5rem, 9vw, 7.5rem); overflow: hidden; }
-.menu .section__head { margin-bottom: clamp(2rem, 4vw, 3rem); }
+.menu .section__head { margin-bottom: clamp(2rem, 4vw, 3rem); text-align: center; }
+.menu .section__head .display { margin-inline: auto; }
 
 .carousel { --cw: clamp(15rem, 66vw, 23.75rem); }   /* ancho de tarjeta */
 
@@ -591,7 +650,10 @@ ul, ol { list-style: none; }
 .legal .display { font-size: clamp(2.25rem, 5vw, 3.5rem); letter-spacing: -.01em; font-variation-settings: "opsz" 72; }
 .legal-page .skip:focus { outline-color: var(--cobre-oscuro); }   /* aquí el fondo es claro */
 .legal h2 { font: 400 clamp(1.5rem, 2.6vw, 2rem)/1.15 var(--serif); letter-spacing: -.01em; margin-top: 3rem; padding-top: 1.75rem; border-top: 1px solid rgba(42, 30, 23, .2); }
+.legal h2[id] { scroll-margin-top: 1rem; }          /* se suma a scroll-padding-top: queda a header + 1rem */
 .legal p { margin-top: 1rem; text-wrap: pretty; }
+.legal__list { margin-top: .5rem; padding-left: 1.25rem; list-style: disc; }
+.legal__list li { margin-top: .5rem; text-wrap: pretty; }
 .legal a:not(.link) { color: var(--cobre-oscuro); text-underline-offset: 3px; overflow-wrap: anywhere; }
 .legal :focus-visible { outline-color: var(--cobre-oscuro); }
 .legal .nowrap { white-space: nowrap; }            /* el teléfono no se corta en el guion */
